@@ -43,12 +43,12 @@ public class AVFoundationOut : IWavePlayer
     {
         OutputWaveFormat = waveProvider.WaveFormat;
 
-        _sourceAudioFormat = new(AVAudioCommonFormat.PCMInt16, sampleRate, 2, false);
+        _sourceAudioFormat = new(AVAudioCommonFormat.PCMInt16, OutputWaveFormat.SampleRate, 2, false);
         _audioPlayerNode = new();
         _audioPlayerNode.Volume = _volume;
         _audioEngine = new();
         AVAudioFormat mainFormat = _audioEngine.MainMixerNode.GetBusOutputFormat(0);
-        _outputAudioFormat = new(mainFormat.CommonFormat, sampleRate, mainFormat.ChannelCount, mainFormat.Interleaved);
+        _outputAudioFormat = new(mainFormat.CommonFormat, OutputWaveFormat.SampleRate, mainFormat.ChannelCount, mainFormat.Interleaved);
         _audioConverter = new(_sourceAudioFormat, _outputAudioFormat);
         _audioEngine.AttachNode(_audioPlayerNode);
         _audioEngine.Connect(_audioPlayerNode, _audioEngine.MainMixerNode, _outputAudioFormat);
