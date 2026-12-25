@@ -126,7 +126,7 @@ public class BackgroundEditorTests
         bgItem.SetBackground(SKBitmap.Decode(fs), new ProgressDialogViewModel("Test"), _log, _project.Localize);
 
         using MemoryStream finalBg = new();
-        editorVm.BgBitmap.Encode(finalBg, SKEncodedImageFormat.Png, GraphicsFile.PNG_QUALITY);
+        editorVm.Bg.GetBackground().Encode(finalBg, SKEncodedImageFormat.Png, GraphicsFile.PNG_QUALITY);
         finalBg.Seek(0, SeekOrigin.Begin);
 
         Image<Rgb24> maskImage = new(new(), editorVm.BgBitmap.Width, editorVm.BgBitmap.Height);

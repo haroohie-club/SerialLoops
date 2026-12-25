@@ -22,9 +22,9 @@ namespace SerialLoops.ViewModels.Editors;
 public class BackgroundEditorViewModel : EditorViewModel
 {
     public BackgroundItem Bg { get; set; }
-    public SKBitmap BgBitmap { get; set; }
+    public SKBitmap BgBitmap { get => field ?? Bg.GetBackground(); set; }
     public string BgDescription => $"{Bg.Id} (0x{Bg.Id:X3}); {Bg.BackgroundType}";
-    public SKBitmap ThumbnailBitmap { get; set; }
+    public SKBitmap ThumbnailBitmap { get => field ?? Bg.GetThumbnail(); set; }
 
     public string DescriptionToolTip => Bg.BackgroundType switch
     {
@@ -47,8 +47,6 @@ public class BackgroundEditorViewModel : EditorViewModel
     public BackgroundEditorViewModel(BackgroundItem item, MainWindowViewModel window, Project project, ILogger log) : base(item, window, log, project)
     {
         Bg = item;
-        BgBitmap = Bg.GetBackground();
-        ThumbnailBitmap = Bg.GetThumbnail();
         ExportCommand = ReactiveCommand.CreateFromTask(ExportButton_Click);
         ReplaceCommand = ReactiveCommand.CreateFromTask(ReplaceButton_Click);
         CgNameChangeCommand = ReactiveCommand.Create<string>((cgName) =>
