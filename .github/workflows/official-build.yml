@@ -152,7 +152,7 @@ jobs:
           retention-days: 1
 
   macos-pkg:
-    runs-on: macos-latest
+    runs-on: xcode-27
     strategy:
       matrix:
         type: [ { rid: 'osx-x64', arch: 'x86_64' },  { rid: 'osx-arm64', arch: 'arm64' } ]
