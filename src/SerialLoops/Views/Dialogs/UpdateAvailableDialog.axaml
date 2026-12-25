@@ -8,7 +8,7 @@
         x:Class="SerialLoops.Views.Dialogs.UpdateAvailableDialog"
         xmlns:assets="using:SerialLoops.Assets"
         xmlns:controls="using:SerialLoops.Controls"
-        xmlns:md="using:Avalonia.Controls"
+        xmlns:md="using:Markdown.Avalonia"
         SizeToContent="WidthAndHeight"
         CanResize="False"
         TransparencyLevelHint="AcrylicBlur"
@@ -27,7 +27,7 @@
             <controls:LabelWithIcon Text="{x:Static assets:Strings.UpdaterTitleMessage}"
                                     Icon="Update" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left"/>
             <ScrollViewer Width="750" Height="350" Grid.Row="2" Grid.Column="0">
-                <md:Markdown Text="{Binding Changelog}"/>
+                <md:MarkdownScrollViewer Markdown="{Binding Changelog}"/>
             </ScrollViewer>
             <controls:LinkButton Text="{x:Static assets:Strings.UpdaterDownloadReleaseFromGitHubTitle}"
                         Grid.Row="3" Grid.Column="0" Command="{Binding OpenReleaseLinkCommand}"/>

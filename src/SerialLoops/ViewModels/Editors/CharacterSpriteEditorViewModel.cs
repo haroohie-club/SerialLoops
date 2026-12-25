@@ -11,6 +11,7 @@ using Avalonia.Platform.Storage;
 using HaruhiChokuretsuLib.Util;
 using ReactiveHistory;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using SerialLoops.Assets;
 using SerialLoops.Lib.Items;
 using SerialLoops.Utility;

@@ -1,5 +1,6 @@
 ﻿using ReactiveHistory;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using ReactiveUI.SourceGenerators;
 using SerialLoops.Models;
 using SerialLoops.ViewModels.Panels;

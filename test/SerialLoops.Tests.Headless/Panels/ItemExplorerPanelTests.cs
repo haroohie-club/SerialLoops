@@ -89,7 +89,7 @@ public class ItemExplorerPanelTests
         window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
 
         TreeDataGrid viewer = ((OpenProjectPanel)mainWindow.Window.MainContent.Content)?.ItemExplorer.Viewer;
-        viewer!.SelectedIndex = new(0, 1);
+        viewer?.RowSelection?.SelectedIndex = new(0, 1);
         mainWindow.ItemExplorer.OpenItemCommand.Execute(viewer);
         window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
 

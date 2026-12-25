@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
 using Avalonia.Controls;
@@ -45,7 +46,7 @@ public partial class ItemExplorerPanelViewModel : ViewModelBase
                     }),
                 },
                 i => i.Children,
-                options: o => o.BeginEditGestures = BeginEditGestures.F2);
+                configure: o => o.BeginEditGestures = BeginEditGestures.F2);
 
             if (ExpandItems)
             {
@@ -80,7 +81,7 @@ public partial class ItemExplorerPanelViewModel : ViewModelBase
 
     public void OpenItem(TreeDataGrid viewer)
     {
-        ItemDescription item = _project.FindItem((viewer.SelectedItem as ITreeItem)?.Text);
+        ItemDescription item = _project.FindItem((viewer.RowSelection?.SelectedItem as ITreeItem)?.Text);
         if (item is not null)
         {
             _tabs.OpenTab(item);
@@ -92,7 +93,7 @@ public partial class ItemExplorerPanelViewModel : ViewModelBase
         return new(Items
             .Where(i => i.Type != ItemDescription.ItemType.Save)
             .GroupBy(i => i.Type)
-            .OrderBy(g => ControlGenerator.LocalizeItemTypes(g.Key))
+            .OrderBy(g => ControlGenerator.LocalizeItemTypes(g.Key), StringComparer.Ordinal)
             .Select(g => new SectionTreeItem(
                 ControlGenerator.LocalizeItemTypes(g.Key),
                 g.Select(i => new ItemDescriptionTreeItem(i, _window)),

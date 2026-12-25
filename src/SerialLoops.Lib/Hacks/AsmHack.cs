@@ -185,14 +185,14 @@ public class InjectionSite
 
 public class HackFile
 {
-    public string File { get; set; }
+    public string File { get; init; }
     public string Destination { get; set; }
     public string[] Symbols { get; set; }
     public HackParameter[] Parameters { get; set; }
 
     public override bool Equals(object obj)
     {
-        return (((HackFile)obj).File?.Equals(File) ?? false) && (((HackFile)obj).Destination?.Equals(Destination) ?? false) && (((HackFile)obj)?.Symbols.SequenceEqual(Symbols) ?? false) && (((HackFile)obj).Parameters?.SequenceEqual(Parameters) ?? false);
+        return (((HackFile)obj)?.File?.Equals(File) ?? false) && (((HackFile)obj).Destination?.Equals(Destination) ?? false) && ((HackFile)obj).Symbols.SequenceEqual(Symbols) && (((HackFile)obj).Parameters?.SequenceEqual(Parameters) ?? false);
     }
 
     public override int GetHashCode()

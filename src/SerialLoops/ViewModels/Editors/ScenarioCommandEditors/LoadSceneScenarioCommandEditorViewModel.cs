@@ -2,6 +2,7 @@
 using System.Linq;
 using ReactiveHistory;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using SerialLoops.Lib;
 using SerialLoops.Lib.Items;
 using SerialLoops.Models;

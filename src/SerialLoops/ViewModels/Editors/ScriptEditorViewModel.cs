@@ -96,14 +96,19 @@ public partial class ScriptEditorViewModel : EditorViewModel
         set
         {
             this.RaiseAndSetIfChanged(ref _commands, value);
-            TreeDataGridTemplateColumn commandColumn = new()
+            Source = new(_commands?.Keys.Select(s =>
+                new ScriptSectionTreeItem(ScriptSections[_script.Event.ScriptSections.IndexOf(s)], _commands[s])) ?? [])
             {
-                CellTemplate = new FuncDataTemplate<ITreeItem>((val, namescope) => val?.GetDisplay()),
+                Columns =
+                {
+                    new HierarchicalExpanderColumn<ITreeItem>(
+                        new TemplateColumn<ITreeItem>(null,
+                            new FuncDataTemplate<ITreeItem>((val, _) => val?.GetDisplay()),
+                            options: new() { IsTextSearchEnabled = true }),
+                        i => i.Children
+                    ),
+                },
             };
-            TextSearch.SetTextBinding(commandColumn, new Binding(nameof(ITreeItem.Text)));
-            Source = new HierarchicalTreeDataGridSource<ITreeItem>(_commands?.Keys.Select(s => new ScriptSectionTreeItem(ScriptSections[_script.Event.ScriptSections.IndexOf(s)], _commands[s])) ?? [])
-                .WithHierarchicalExpanderColumn(null, commandColumn, i => i.Children);
-
             Source.RowSelection!.SingleSelect = true;
             Source.RowSelection.SelectionChanged += RowSelection_SelectionChanged;
             Source.ExpandAll();

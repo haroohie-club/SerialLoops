@@ -66,7 +66,7 @@ public partial class ItemReferencesDialogViewModel : ViewModelBase
 
     public void OpenItem(TreeDataGrid viewer)
     {
-        ItemDescription item = _project.FindItem((viewer.SelectedItem as ITreeItem)?.Text);
+        ItemDescription item = _project.FindItem((viewer.RowSelection?.SelectedItem as ITreeItem)?.Text);
         if (item is not null)
         {
             Tabs.OpenTab(item);

@@ -20,10 +20,7 @@
     <PackageReference Include="NLayer.NAudioSupport" Version="3.1.1" />
     <PackageReference Include="QuikGraph" Version="2.5.0" />
     <PackageReference Include="ReactiveUI" Version="28.1.0" />
-    <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
     <PackageReference Include="Topten.RichTextKit" Version="0.7.178" />
     <PackageReference Include="VCDiff" Version="5.1.0" />
     <PackageReference Include="VGAudio" Version="3.0.1" />

@@ -13,6 +13,7 @@ using HaruhiChokuretsuLib.Util;
 using NAudio.Wave;
 using ReactiveHistory;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using ReactiveUI.SourceGenerators;
 using SerialLoops.Assets;
 using SerialLoops.Lib.Items;
