@@ -24,6 +24,7 @@
     <PackageReference Include="Topten.RichTextKit" Version="0.7.178" />
     <PackageReference Include="VCDiff" Version="5.1.0" />
     <PackageReference Include="VGAudio" Version="3.0.1" />
+    <PackageReference Include="Xaml.Behaviors" Version="12.2.0" />
   </ItemGroup>
 
   <ItemGroup>
