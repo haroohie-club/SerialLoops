@@ -27,6 +27,11 @@ jobs:
       - name: Install macOS workload
         run: dotnet workload install macos
         if: ${{ matrix.platform.tfm == 'net10.0-macos' }}
+      - name: Set Xcode version
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: 'latest'
+        if: ${{ matrix.platform.tfm == 'net10.0-macos' }}
       - name: Build
         run: dotnet build src/SerialLoops/SerialLoops.csproj -f ${{ matrix.platform.tfm }}
       - name: Test
