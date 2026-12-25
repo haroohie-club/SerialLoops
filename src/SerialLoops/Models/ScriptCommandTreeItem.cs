@@ -10,6 +10,7 @@ using HaruhiChokuretsuLib.Archive.Event;
 using HaruhiChokuretsuLib.Save;
 using HaruhiChokuretsuLib.Util;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using SerialLoops.Assets;
 using SerialLoops.Lib.Items;
 using SerialLoops.Lib.Script;
@@ -39,7 +40,7 @@ public class ScriptCommandTreeItem : ITreeItem, IViewFor<ScriptItemCommand>
     public ScriptCommandTreeItem(ScriptItemCommand command, ILogger log, MainWindow window)
     {
         ViewModel = command;
-        this.OneWayBind(ViewModel, vm => vm.Display, v => v._textBlock.Text);
+        this.OneWayBindUnsafe(ViewModel, vm => vm.Display, v => v._textBlock.Text);
         _textBlock.VerticalAlignment = VerticalAlignment.Center;
         _panel.Children.Add(_textBlock);
         _panel[ToolTip.TipProperty] = Shared.GetScriptVerbHelp(ViewModel?.Verb ?? EventFile.CommandVerb.NOOP1);

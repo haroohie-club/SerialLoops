@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using SerialLoops.Assets;
 using SerialLoops.Lib.Items;
 using SerialLoops.ViewModels;
@@ -46,7 +47,7 @@ public class ItemDescriptionTreeItem : ITreeItem, IViewFor<ItemDescription>
     {
         ViewModel = item;
         _window = window;
-        this.OneWayBind(ViewModel, vm => vm.DisplayName, v => v._textBlock.Text);
+        this.OneWayBindUnsafe(ViewModel, vm => vm.DisplayName, v => v._textBlock.Text);
         this.Bind(ViewModel, vm => vm.DisplayName, v => v.Text);
         _panel.Children.Add(_textBlock);
 
@@ -58,7 +59,7 @@ public class ItemDescriptionTreeItem : ITreeItem, IViewFor<ItemDescription>
             _panel.ContextMenu.Items.Add(references);
         }
 
-        this.Bind(ViewModel, vm => vm.DisplayName, v => v._textBox.Text);
+        this.BindUnsafe(ViewModel, vm => vm.DisplayName, v => v._textBox.Text);
         _textBox.Unloaded += (sender, args) =>
         {
             if (ViewModel is not null)

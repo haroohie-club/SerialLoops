@@ -22,9 +22,28 @@ namespace SerialLoops.ViewModels.Editors;
 public class BackgroundEditorViewModel : EditorViewModel
 {
     public BackgroundItem Bg { get; set; }
-    public SKBitmap BgBitmap => Bg.GetBackground();
+
+    public SKBitmap BgBitmap
+    {
+        get
+        {
+            field ??= Bg.GetBackground();
+            return field;
+        }
+        set;
+    }
+
     public string BgDescription => $"{Bg.Id} (0x{Bg.Id:X3}); {Bg.BackgroundType}";
-    public SKBitmap ThumbnailBitmap => Bg.GetThumbnail();
+
+    public SKBitmap ThumbnailBitmap
+    {
+        get
+        {
+            field ??= Bg.GetThumbnail();
+            return field;
+        }
+        set;
+    }
 
     public string DescriptionToolTip => Bg.BackgroundType switch
     {
@@ -107,6 +126,9 @@ public class BackgroundEditorViewModel : EditorViewModel
                     await new ProgressDialog { DataContext = tracker }.ShowDialog(Window.Window);
                     if (success)
                     {
+                        BgBitmap = Bg.GetBackground();
+                        ThumbnailBitmap = Bg.GetThumbnail();
+
                         this.RaisePropertyChanged(nameof(BgBitmap));
                         if (ThumbnailBitmap is not null)
                         {

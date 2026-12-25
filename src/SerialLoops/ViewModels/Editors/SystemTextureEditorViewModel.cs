@@ -22,7 +22,16 @@ public class SystemTextureEditorViewModel : EditorViewModel
     public ICommand ExportCommand { get; set; }
     public ICommand ReplaceCommand { get; set; }
     public ICommand ReplaceWithPaletteCommand { get; set; }
-    public SKBitmap SystemTextureBitmap => SystemTexture.GetTexture();
+
+    public SKBitmap SystemTextureBitmap
+    {
+        get
+        {
+            field ??= SystemTexture.GetTexture();
+            return field;
+        }
+        set;
+    }
     public bool UsesCommonPalette => SystemTexture.UsesCommonPalette();
     public bool UsesMainPalette => SystemTexture.UsesMainPalette();
     public bool UsesExtraPalette => SystemTexture.UsesExtraPalette();
@@ -82,6 +91,7 @@ public class SystemTextureEditorViewModel : EditorViewModel
                     ProgressDialogViewModel tracker = new(string.Format(Strings.ReplacingItemProgressMessage, SystemTexture.DisplayName));
                     tracker.InitializeTasks(() => SystemTexture.SetTexture(finalImage, replacePalette, _log), () => { });
                     await new ProgressDialog { DataContext = tracker }.ShowDialog(Window.Window);
+                    SystemTextureBitmap = SystemTexture.GetTexture();
                     this.RaisePropertyChanged(nameof(SystemTextureBitmap));
                     if (replacePalette)
                     {

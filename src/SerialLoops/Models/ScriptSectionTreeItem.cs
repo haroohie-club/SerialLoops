@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using SerialLoops.Lib.Script;
 using SerialLoops.ViewModels.Editors;
 
@@ -31,7 +32,7 @@ public class ScriptSectionTreeItem : ITreeItem, IViewFor<ReactiveScriptSection>
     {
         ViewModel = section;
         this.OneWayBind(ViewModel, vm => vm.Commands, v => v.Children);
-        this.OneWayBind(ViewModel, vm => vm.DisplayName, v => v._textBlock.Text);
+        this.OneWayBindUnsafe(ViewModel, vm => vm.DisplayName, v => v._textBlock.Text);
         this.Bind(ViewModel, vm => vm.Name, v => v.Text);
         _panel.Children.Add(_textBlock);
     }

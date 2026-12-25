@@ -63,6 +63,8 @@ public class ItemLinkTests
         ItemLink link = new() { Tabs = tabs, Item = bg };
         Window window = new() { Content = new StackPanel { Children = { link } } };
         window.Show();
+        int currentFrame = 0;
+        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
         Assert.Multiple(() =>
         {
             Assert.That(link.Link.Icon, Is.Not.Null);
@@ -70,6 +72,7 @@ public class ItemLinkTests
         });
         window.MouseDown(new (30, link.Bounds.Center.Y), MouseButton.Left);
         window.MouseUp(new (30, link.Bounds.Center.Y), MouseButton.Left);
+        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
         Assert.That(tabs.Tabs, Has.Count.EqualTo(1));
         Assert.That(tabs.Tabs[0], Is.TypeOf<BackgroundEditorViewModel>());
     }

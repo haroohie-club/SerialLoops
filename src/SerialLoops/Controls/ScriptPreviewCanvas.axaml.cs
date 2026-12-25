@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Styling;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using SerialLoops.ViewModels.Controls;
 
 namespace SerialLoops.Controls;
