@@ -43,6 +43,11 @@
     <NSHighResolutionCapable>true</NSHighResolutionCapable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <ApplicationId>$(CFBundleIdentifier)</ApplicationId>
+    <ApplicationTitle>$(CFBundleDisplayName)</ApplicationTitle>
+  </PropertyGroup>
+
   <ItemGroup>
     <CFBundleDocumentTypes Include="slproj">
       <CFBundleTypeName>Serial Loops Project</CFBundleTypeName>
