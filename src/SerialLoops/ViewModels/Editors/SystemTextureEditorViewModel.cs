@@ -22,7 +22,16 @@ public class SystemTextureEditorViewModel : EditorViewModel
     public ICommand ExportCommand { get; set; }
     public ICommand ReplaceCommand { get; set; }
     public ICommand ReplaceWithPaletteCommand { get; set; }
-    public SKBitmap SystemTextureBitmap { get; set; }
+
+    public SKBitmap SystemTextureBitmap
+    {
+        get
+        {
+            field ??= SystemTexture.GetTexture();
+            return field;
+        }
+        set;
+    }
     public bool UsesCommonPalette => SystemTexture.UsesCommonPalette();
     public bool UsesMainPalette => SystemTexture.UsesMainPalette();
     public bool UsesExtraPalette => SystemTexture.UsesExtraPalette();
@@ -32,7 +41,6 @@ public class SystemTextureEditorViewModel : EditorViewModel
     public SystemTextureEditorViewModel(SystemTextureItem item, MainWindowViewModel window, Project project, ILogger log) : base(item, window, log, project)
     {
         SystemTexture = item;
-        SystemTextureBitmap = SystemTexture.GetTexture();
         ExportCommand = ReactiveCommand.CreateFromTask(ExportButton_Click);
         ReplaceCommand = ReactiveCommand.CreateFromTask(ReplaceButton_Click);
         ReplaceWithPaletteCommand = ReactiveCommand.CreateFromTask(ReplaceWithPaletteButton_Click);
