@@ -109,7 +109,7 @@
     <PackageReference Include="ReactiveUI.Binding.Avalonia" Version="12.2.0" />
     <PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="SixLabors.Fonts" Version="[2.1.3]" />
     <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0.2" />
@@ -179,11 +179,5 @@
     <None Update="SerialLoops.icns">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="ReactiveUI.SourceGenerators">
-      <HintPath>..\..\..\..\..\..\..\home\jonko\.nuget\packages\reactiveui.sourcegenerators\7.2.0\lib\net10.0\ReactiveUI.SourceGenerators.dll</HintPath>
-    </Reference>
   </ItemGroup>
 </Project>
