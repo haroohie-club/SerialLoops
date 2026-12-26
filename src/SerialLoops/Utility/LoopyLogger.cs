@@ -89,7 +89,7 @@ public class LoopyLogger : ILogger
     public void LogException(string message, Exception exception)
     {
         LogError($"{message}\n{exception.Message}");
-        LogWarning($"\n{exception.StackTrace}");
+        LogWarning($"\n{exception}");
     }
 
     public void LogWarning(string message, bool lookForErrors = false)
@@ -113,7 +113,7 @@ public class LoopyLogger : ILogger
 
     public void LogCrash(Exception ex)
     {
-        string crashLog = $"{Stamp}SERIAL LOOPS CRASH: {ex.Message}\n\n{ex.StackTrace}";
+        string crashLog = $"{Stamp}SERIAL LOOPS CRASH: {ex}";
         Console.WriteLine(crashLog);
         if (!Directory.Exists(Path.GetDirectoryName(CrashLogLocation)))
         {

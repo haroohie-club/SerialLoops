@@ -120,7 +120,7 @@ public class PuzzleEditorViewModel : EditorViewModel
         set
         {
             this.RaiseAndSetIfChanged(ref _powerCharacter2, value);
-            _puzzle.Puzzle.Settings.PowerCharacter1 = _powerCharacter2?.Character?.MessageInfo.Character ?? 0;
+            _puzzle.Puzzle.Settings.PowerCharacter2 = _powerCharacter2?.Character?.MessageInfo.Character ?? 0;
             _puzzle.UnsavedChanges = true;
         }
     }

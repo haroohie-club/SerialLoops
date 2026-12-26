@@ -28,20 +28,13 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch" Spacing="10">
                         <TextBlock Text="{x:Static assets:Strings.ProjectCreationLanguageTemplate}" VerticalAlignment="Center"/>
-                        <ComboBox SelectedItem="{Binding LanguageTemplateItem, Mode=OneWayToSource}" SelectedIndex="0"
-                                  Name="LanguageComboBox">
-                            <ComboBox.Items>
-                                <ComboBoxItem Tag="en" Content="{x:Static assets:Strings.LanguageEnglish}"/>
-                                <ComboBoxItem Tag="ja" Content="{x:Static assets:Strings.LanguageJapanese}"/>
-                                <ComboBoxItem Tag="zh-Hans" Content="{x:Static assets:Strings.LanguageChineseSimplified}"/>
-                                <ComboBoxItem Tag="ru" Content="{x:Static assets:Strings.LanguageRussian}"/>
-                                <ComboBoxItem Tag="es" Content="{x:Static assets:Strings.LanguageSpanish}"/>
-                                <ComboBoxItem Tag="pt-BR" Content="{x:Static assets:Strings.LanguagePtBr}"/>
-                                <ComboBoxItem Tag="it" Content="{x:Static assets:Strings.LanguageItalian}"/>
-                                <ComboBoxItem Tag="fr" Content="{x:Static assets:Strings.LanguageFrench}"/>
-                                <ComboBoxItem Tag="de" Content="{x:Static assets:Strings.LanguageGerman}"/>
-                                <ComboBoxItem Tag="el" Content="{x:Static assets:Strings.LanguageGreek}"/>
-                            </ComboBox.Items>
+                        <ComboBox SelectedItem="{Binding SelectedLanguage}" SelectedIndex="0"
+                                  ItemsSource="{Binding Languages}" Name="LanguageComboBox">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LocalizedLanguage">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
                         </ComboBox>
                     </StackPanel>
                 </StackPanel>

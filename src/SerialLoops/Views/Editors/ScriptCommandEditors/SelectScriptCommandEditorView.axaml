@@ -16,39 +16,27 @@
     <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
         <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.ScriptParamOption1}"/>
         <ComboBox Grid.Column="1" Grid.Row="0" Margin="10,0,0,0" ItemsSource="{Binding AvailableChoices}" SelectedItem="{Binding Option1}">
-            <ComboBox.ItemTemplate>
-                <DataTemplate DataType="hlib:ChoicesSectionEntry">
-                    <TextBlock>
-                        <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
-                                <Binding Path="Text"/>
-                                <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
+            <ComboBox.DisplayMemberBinding>
+                <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
+                    <Binding Path="Text" DataType="hlib:ChoicesSectionEntry" FallbackValue="NONE"/>
+                    <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
+                </MultiBinding>
+            </ComboBox.DisplayMemberBinding>
         </ComboBox>
         <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="{x:Static assets:Strings.ScriptParamOption2}"/>
         <ComboBox Grid.Column="1" Grid.Row="1" Margin="10,0,0,0" ItemsSource="{Binding AvailableChoices}" SelectedItem="{Binding Option2}">
-            <ComboBox.ItemTemplate>
-                <DataTemplate DataType="hlib:ChoicesSectionEntry">
-                    <TextBlock>
-                        <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
-                                <Binding Path="Text"/>
-                                <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
+            <ComboBox.DisplayMemberBinding>
+                <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
+                    <Binding Path="Text" DataType="hlib:ChoicesSectionEntry" FallbackValue="NONE"/>
+                    <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
+                </MultiBinding>
+            </ComboBox.DisplayMemberBinding>
             <ComboBox.ItemContainerTheme>
                 <ControlTheme TargetType="ComboBoxItem" x:DataType="hlib:ChoicesSectionEntry" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
                     <Setter Property="TextSearch.Text">
                         <Setter.Value>
                             <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
-                                <Binding Path="Text"/>
+                                <Binding Path="Text" FallbackValue="NONE"/>
                                 <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
                             </MultiBinding>
                         </Setter.Value>
@@ -58,24 +46,18 @@
         </ComboBox>
         <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="{x:Static assets:Strings.ScriptParamOption3}"/>
         <ComboBox Grid.Column="1" Grid.Row="2" Margin="10,0,0,0" ItemsSource="{Binding AvailableChoices}" SelectedItem="{Binding Option3}">
-            <ComboBox.ItemTemplate>
-                <DataTemplate DataType="hlib:ChoicesSectionEntry">
-                    <TextBlock>
-                        <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
-                                <Binding Path="Text"/>
-                                <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
-                            </MultiBinding>
-                        </TextBlock.Text>
-                    </TextBlock>
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
+            <ComboBox.DisplayMemberBinding>
+                <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
+                    <Binding Path="Text" DataType="hlib:ChoicesSectionEntry" FallbackValue="NONE"/>
+                    <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
+                </MultiBinding>
+            </ComboBox.DisplayMemberBinding>
             <ComboBox.ItemContainerTheme>
                 <ControlTheme TargetType="ComboBoxItem" x:DataType="hlib:ChoicesSectionEntry" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
                     <Setter Property="TextSearch.Text">
                         <Setter.Value>
                             <MultiBinding Converter="{StaticResource TextSubstitionConverter}">
-                                <Binding Path="Text"/>
+                                <Binding Path="Text" FallbackValue="NONE"/>
                                 <Binding Path="$parent[editors:SelectScriptCommandEditorView].((vm:SelectScriptCommandEditorViewModel)DataContext).OpenProject"/>
                             </MultiBinding>
                         </Setter.Value>

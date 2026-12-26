@@ -15,28 +15,7 @@ namespace SerialLoops.Models;
 
 public class ItemDescriptionTreeItem : ITreeItem, IViewFor<ItemDescription>
 {
-    private TextBlock _textBlock = new()
-    {
-        VerticalAlignment = VerticalAlignment.Center,
-    };
-    private TextBox _textBox = new();
-    StackPanel _panel = new()
-    {
-        Orientation = Orientation.Horizontal,
-        VerticalAlignment = VerticalAlignment.Center,
-        Spacing = 3,
-        Margin = new(2),
-    };
-
-    private StackPanel _editablePanel = new()
-    {
-        Orientation = Orientation.Horizontal,
-        VerticalAlignment = VerticalAlignment.Center,
-        Spacing = 3,
-        IsEnabled = true,
-    };
-
-    private MainWindowViewModel _window;
+    private readonly MainWindowViewModel _window;
 
     public string Text { get; set; }
     public Avalonia.Svg.Svg Icon { get; set; } = null;
@@ -47,46 +26,61 @@ public class ItemDescriptionTreeItem : ITreeItem, IViewFor<ItemDescription>
     {
         ViewModel = item;
         _window = window;
-        this.OneWayBindUnsafe(ViewModel, vm => vm.DisplayName, v => v._textBlock.Text);
         this.Bind(ViewModel, vm => vm.DisplayName, v => v.Text);
-        _panel.Children.Add(_textBlock);
-
-        if (_window is not null)
-        {
-            ICommand findReferencesCommand = ReactiveCommand.Create(FindReferences);
-            _panel.ContextMenu = new();
-            MenuItem references = new() { Header = Strings.ItemsPanelContextFindItems, Command = findReferencesCommand};
-            _panel.ContextMenu.Items.Add(references);
-        }
-
-        this.BindUnsafe(ViewModel, vm => vm.DisplayName, v => v._textBox.Text);
-        _textBox.Unloaded += (sender, args) =>
-        {
-            if (ViewModel is not null)
-            {
-                _window.ItemExplorer.Source.SortBy(_window.ItemExplorer.Source.Columns[0], ListSortDirection.Ascending);
-                _window.OpenProject.ItemNames[ViewModel.Name] = ViewModel.DisplayName;
-                _window.OpenProject.Save(_window.Log);
-            }
-        };
-        _editablePanel.Children.Add(_textBox);
     }
 
     public Control GetDisplay()
     {
-        return _panel;
+        TextBlock textBlock = new()
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        textBlock.Bind(TextBlock.TextProperty, ViewModel!.WhenAnyValue(vm => vm.DisplayName));
+        StackPanel panel = new()
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Spacing = 3,
+            Margin = new(2),
+        };
+        panel.Children.Add(textBlock);
+        if (_window is not null)
+        {
+            ICommand findReferencesCommand = ReactiveCommand.Create(FindReferences);
+            panel.ContextMenu = new();
+            MenuItem references = new() { Header = Strings.ItemsPanelContextFindItems, Command = findReferencesCommand};
+            panel.ContextMenu.Items.Add(references);
+        }
+        return panel;
     }
 
     public Control GetEditableDisplay()
     {
         if (ViewModel?.CanRename ?? false)
         {
-            return _editablePanel;
+            TextBox editBox = new();
+            editBox.Bind(TextBox.TextProperty, ViewModel.WhenAnyValue(vm => vm.DisplayName));
+            editBox.Unloaded += (_, _) =>
+            {
+                if (ViewModel is not null)
+                {
+                    _window.ItemExplorer.Source.SortBy(_window.ItemExplorer.Source.Columns[0], ListSortDirection.Ascending);
+                    _window.OpenProject.ItemNames[ViewModel.Name] = ViewModel.DisplayName;
+                    _window.OpenProject.Save(_window.Log);
+                }
+            };
+            StackPanel editablePanel = new()
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+                Spacing = 3,
+                IsEnabled = true,
+            };
+            editablePanel.Children.Add(editBox);
+            return editablePanel;
         }
-        else
-        {
-            return _panel;
-        }
+
+        return GetDisplay();
     }
 
     object IViewFor.ViewModel
