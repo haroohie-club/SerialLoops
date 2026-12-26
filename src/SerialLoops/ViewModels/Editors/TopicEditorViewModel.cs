@@ -44,7 +44,7 @@ public partial class TopicEditorViewModel : EditorViewModel
         set
         {
             this.RaiseAndSetIfChanged(ref _associatedScript, value);
-            if (Topic.TopicEntry.Type == TopicType.Main)
+            if (Topic.TopicEntry.Type == TopicType.Main && Topic.HiddenMainTopic is not null)
             {
                 Topic.HiddenMainTopic.EventIndex = (short)_associatedScript.Event.Index;
             }
