@@ -59,11 +59,11 @@ public partial class ProjectCreationDialogViewModel : ViewModelBase
     {
         if (string.IsNullOrEmpty(RomPath) || RomPath.Equals(Strings.ProjectCreationNoRomSelected))
         {
-            await _mainWindow.Window.ShowMessageBoxAsync(Strings.ProjectCreationWarning, Strings.ProjectCreationNoROMSelectedMessage, ButtonEnum.Ok, Icon.Warning, _log);
+            await dialog.ShowMessageBoxAsync(Strings.ProjectCreationWarning, Strings.ProjectCreationNoROMSelectedMessage, ButtonEnum.Ok, Icon.Warning, _log);
         }
         else if (string.IsNullOrWhiteSpace(ProjectName))
         {
-            await _mainWindow.Window.ShowMessageBoxAsync(Strings.ProjectCreationWarning, Strings.ProjectCreationNoNameMessage, ButtonEnum.Ok, Icon.Warning, _log);
+            await dialog.ShowMessageBoxAsync(Strings.ProjectCreationWarning, Strings.ProjectCreationNoNameMessage, ButtonEnum.Ok, Icon.Warning, _log);
         }
         else
         {
@@ -78,7 +78,7 @@ public partial class ProjectCreationDialogViewModel : ViewModelBase
                 newProject.SetBaseRomHash(RomPath);
                 newProject.Save(_log);
             }, () => dialog.Close(newProject));
-            await new ProgressDialog { DataContext = tracker }.ShowDialog(_mainWindow.Window);
+            await new ProgressDialog { DataContext = tracker }.ShowDialog(dialog);
         }
     }
 }
