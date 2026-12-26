@@ -102,12 +102,12 @@ public class SelectScriptCommandEditorViewModel : ScriptCommandEditorViewModel
     {
         OpenProject = project;
         AvailableChoices =
-            new(new List<ChoicesSectionEntry> { new() { Text = "NONE", Id = 0 } }.Concat(Script.Event.ChoicesSection
+            new(new List<ChoicesSectionEntry> { null }.Concat(Script.Event.ChoicesSection
                 .Objects.Skip(1).SkipLast(1)));
-        _option1 = ((OptionScriptParameter)Command.Parameters[0]).Option.Id == 0 ? AvailableChoices[0] : ((OptionScriptParameter)Command.Parameters[0]).Option;
-        _option2 = ((OptionScriptParameter)Command.Parameters[1]).Option.Id == 0 ? AvailableChoices[0] : ((OptionScriptParameter)Command.Parameters[1]).Option;
-        _option3 = ((OptionScriptParameter)Command.Parameters[2]).Option.Id == 0 ? AvailableChoices[0] : ((OptionScriptParameter)Command.Parameters[2]).Option;
-        _option4 = ((OptionScriptParameter)Command.Parameters[3]).Option.Id == 0 ? AvailableChoices[0] : ((OptionScriptParameter)Command.Parameters[3]).Option;
+        _option1 = ((OptionScriptParameter)Command.Parameters[0]).Option.Id == 0 ? null : ((OptionScriptParameter)Command.Parameters[0]).Option;
+        _option2 = ((OptionScriptParameter)Command.Parameters[1]).Option.Id == 0 ? null : ((OptionScriptParameter)Command.Parameters[1]).Option;
+        _option3 = ((OptionScriptParameter)Command.Parameters[2]).Option.Id == 0 ? null : ((OptionScriptParameter)Command.Parameters[2]).Option;
+        _option4 = ((OptionScriptParameter)Command.Parameters[3]).Option.Id == 0 ? null : ((OptionScriptParameter)Command.Parameters[3]).Option;
         _condtional1 = ((ConditionalScriptParameter)Command.Parameters[4]).Conditional;
         _condtional2 = ((ConditionalScriptParameter)Command.Parameters[5]).Conditional;
         _condtional3 = ((ConditionalScriptParameter)Command.Parameters[6]).Conditional;
@@ -116,7 +116,7 @@ public class SelectScriptCommandEditorViewModel : ScriptCommandEditorViewModel
 
     private void EditOptionParameter(int index, ChoicesSectionEntry option)
     {
-        ((OptionScriptParameter)Command.Parameters[index]).Option = option;
+        ((OptionScriptParameter)Command.Parameters[index]).Option = option ?? Script.Event.ChoicesSection.Objects[0];
         Script.Event.ScriptSections[Script.Event.ScriptSections.IndexOf(Command.Section)]
             .Objects[Command.Index].Parameters[index] = Script.Event.ChoicesSection.Objects.IndexOf(option) == -1
             ? (short)0
