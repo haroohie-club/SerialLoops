@@ -45,7 +45,7 @@ public partial class SfxEditorViewModel : EditorViewModel
 
     private async Task Extract()
     {
-        _player.Stop();
+        SfxPlayerPanel.Stop();
         IStorageFile wavFile = await GuiExtensions.ShowSaveFilePickerAsync(Window.Window, Strings.SfxEditorExportButton, [new(Strings.FiletypeWav) { Patterns = ["*.wav"] }], $"{Sfx.DisplayName}.wav");
         if (wavFile is not null)
         {
