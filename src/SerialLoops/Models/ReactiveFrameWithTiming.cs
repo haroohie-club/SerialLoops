@@ -7,15 +7,14 @@ namespace SerialLoops.Models;
 public class ReactiveFrameWithTiming(SKBitmap frame, int timing, Action timingChanged = null) : ReactiveObject
 {
     public SKBitmap Frame { get; } = frame;
-    private int _timing = timing;
 
     public int Timing
     {
-        get => _timing;
+        get;
         set
         {
-            this.RaiseAndSetIfChanged(ref _timing, value);
+            this.RaiseAndSetIfChanged(ref field, value);
             timingChanged?.Invoke();
         }
-    }
+    } = timing;
 }

@@ -17,8 +17,6 @@ using SerialLoops.Lib.Items;
 using SerialLoops.Models;
 using SerialLoops.Utility;
 using SerialLoops.ViewModels.Controls;
-using SerialLoops.ViewModels.Dialogs;
-using SerialLoops.Views.Dialogs;
 using SkiaSharp;
 
 namespace SerialLoops.ViewModels.Editors;
@@ -27,16 +25,15 @@ public partial class ChibiEditorViewModel : EditorViewModel
 {
     private ChibiItem _chibi;
 
-    [Reactive]
-    public partial AnimatedImageViewModel AnimatedChibi { get; set; }
+    [Reactive] public partial AnimatedImageViewModel AnimatedChibi { get; set; }
 
-    [Reactive]
-    public partial ChibiDirectionSelectorViewModel DirectionSelector { get; set; }
+    [Reactive] public partial ChibiDirectionSelectorViewModel DirectionSelector { get; set; }
 
     private ChibiItem.Direction _selectedDirection;
 
     public ObservableCollection<string> ChibiAnimationNames { get; } = [];
     private string _selectedAnimation;
+
     public string SelectedAnimation
     {
         get => _selectedAnimation;
@@ -46,7 +43,7 @@ public partial class ChibiEditorViewModel : EditorViewModel
             DirectionSelector.SelectedDirection = DirectionSelector.Directions[2];
             _selectedDirection = DirectionSelector.SelectedDirection.Direction;
             UpdateChibi();
-            SelectedAnimToolTip = _selectedAnimation[(_selectedAnimation.Length - 2).._selectedAnimation.Length] switch
+            SelectedAnimToolTip = _selectedAnimation[^2..] switch
             {
                 "00" => Strings.ChibiEditorAnim00Help,
                 "01" => Strings.ChibiEditorAnim01Help,
@@ -65,8 +62,8 @@ public partial class ChibiEditorViewModel : EditorViewModel
             };
         }
     }
-    [Reactive]
-    public partial string SelectedAnimToolTip { get; set; } = Strings.ChibiEditorAnim00Help;
+
+    [Reactive] public partial string SelectedAnimToolTip { get; set; } = Strings.ChibiEditorAnim00Help;
 
     public ObservableCollection<ReactiveFrameWithTiming> ChibiFrames { get; } = [];
 
@@ -80,8 +77,13 @@ public partial class ChibiEditorViewModel : EditorViewModel
         DirectionSelector = new(ChibiItem.Direction.DOWN_LEFT, direction =>
         {
             _selectedDirection = direction;
-            AnimatedChibi = new(_chibi.ChibiAnimations[$"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}"],
-                () => Description.UnsavedChanges = true);
+            AnimatedChibi = new(
+                _chibi.ChibiAnimations[$"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}"],
+                () =>
+                {
+                    _chibi.SetChibiAnimation($"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}",
+                        [.. AnimatedChibi.FramesWithTimings.Select(f => (f.Frame, (short)f.Timing))], _log);
+                });
             ChibiFrames.Clear();
             ChibiFrames.AddRange(AnimatedChibi.FramesWithTimings);
         });
@@ -96,16 +98,23 @@ public partial class ChibiEditorViewModel : EditorViewModel
 
     private void UpdateChibi()
     {
-        DirectionSelector.SetAvailableDirections(_chibi.ChibiEntries.Where(c => c.Name.StartsWith(_selectedAnimation)).ToList());
-        AnimatedChibi = new(_chibi.ChibiAnimations[$"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}"],
-            () => Description.UnsavedChanges = true);
+        DirectionSelector.SetAvailableDirections(_chibi.ChibiEntries.Where(c => c.Name.StartsWith(_selectedAnimation))
+            .ToList());
+        AnimatedChibi = new(
+            _chibi.ChibiAnimations[$"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}"],
+            () =>
+            {
+                _chibi.SetChibiAnimation($"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}",
+                    [.. AnimatedChibi.FramesWithTimings.Select(f => (f.Frame, (short)f.Timing))], _log);
+            });
         ChibiFrames.Clear();
         ChibiFrames.AddRange(AnimatedChibi.FramesWithTimings);
     }
 
     private async Task ExportFrames()
     {
-        string exportFolder = (await Window.Window.ShowOpenFolderPickerAsync(Strings.ChibiEditorSelectExportFolder))?.TryGetLocalPath();
+        string exportFolder = (await Window.Window.ShowOpenFolderPickerAsync(Strings.ChibiEditorSelectExportFolder))
+            ?.TryGetLocalPath();
         if (string.IsNullOrEmpty(exportFolder))
         {
             return;
@@ -129,19 +138,23 @@ public partial class ChibiEditorViewModel : EditorViewModel
                 _log.LogException(string.Format(Strings.ErrorFailedExportingChibiAnimation, i, _chibi.DisplayName), ex);
             }
         }
-        await Window.Window.ShowMessageBoxAsync(Strings.MessageBoxTitleSuccessGeneric, Strings.ChibiEditorFramesExportedMessage, ButtonEnum.Ok, Icon.Success, _log);
+
+        await Window.Window.ShowMessageBoxAsync(Strings.MessageBoxTitleSuccessGeneric,
+            Strings.ChibiEditorFramesExportedMessage, ButtonEnum.Ok, Icon.Success, _log);
     }
 
     private async Task ReplaceFrames()
     {
-        IReadOnlyList<IStorageFile> importedFiles = await Window.Window.ShowOpenMultiFilePickerAsync(Strings.AnimationSelectFramesReplacementDialogTitle, [ new(Strings.FiletypeImages) { Patterns = Shared.SupportedImageFiletypes } ]);
+        IReadOnlyList<IStorageFile> importedFiles = await Window.Window.ShowOpenMultiFilePickerAsync(
+            Strings.AnimationSelectFramesReplacementDialogTitle,
+            [new(Strings.FiletypeImages) { Patterns = Shared.SupportedImageFiletypes }]);
         if (importedFiles is null || importedFiles.Count == 0)
         {
             return;
         }
 
-        string[] files = importedFiles.Select(f => f.TryGetLocalPath()).ToArray();
-        List<SKBitmap> frames = files.Select(SKBitmap.Decode).ToList();
+        string[] files = [.. importedFiles.Select(f => f.TryGetLocalPath()).Order()];
+        List<SKBitmap> frames = [.. files.Select(SKBitmap.Decode)];
         short[] timings = new short[frames.Count];
         List<ReactiveFrameWithTiming> framesWithTimings = [];
         for (int i = 0; i < timings.Length; i++)
@@ -155,12 +168,16 @@ public partial class ChibiEditorViewModel : EditorViewModel
             {
                 timings[i] = 32;
             }
+
             framesWithTimings.Add(new(frames[i], timings[i], () => Description.UnsavedChanges = true));
         }
 
         AnimatedChibi = new(frames.Zip(timings), () => Description.UnsavedChanges = true);
         ChibiFrames.Clear();
         ChibiFrames.AddRange(framesWithTimings);
+        _chibi.SetChibiAnimation($"{_selectedAnimation}{ChibiItem.DirectionToCode(_selectedDirection)}",
+            [.. frames.Zip(timings)], _log);
+        UpdateChibi();
     }
 
     [GeneratedRegex(@"_(?<timing>\d+)f")]

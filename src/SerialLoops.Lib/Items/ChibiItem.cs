@@ -19,7 +19,8 @@ public class ChibiItem : Item, IPreviewableGraphic
     public Dictionary<string, bool> ChibiEntryModifications { get; set; } = new();
     public Dictionary<string, List<(SKBitmap Frame, short Timing)>> ChibiAnimations { get; set; } = new();
 
-    public ChibiItem(Chibi chibi, int chibiIndex, Project project) : base($"CHIBI{chibi.ChibiEntries[0].Animation}", ItemType.Chibi)
+    public ChibiItem(Chibi chibi, int chibiIndex, Project project) : base($"CHIBI{chibi.ChibiEntries[0].Animation}",
+        ItemType.Chibi)
     {
         List<string> chibiIndices = ["", "KYN", "HAL", "MIK", "NAG", "KOI"];
 
@@ -35,13 +36,34 @@ public class ChibiItem : Item, IPreviewableGraphic
         ChibiEntries.ForEach(e => ChibiAnimations.Add(e.Name, GetChibiAnimation(e.Name, project.Grp)));
     }
 
-    public void SetChibiAnimation(string entryName, List<(SKBitmap, short)> framesAndTimings)
+    public void SetChibiAnimation(string entryName, List<(SKBitmap, short)> framesAndTimings, ILogger log)
     {
         ChibiGraphics chibiGraphics = ChibiEntries.First(c => c.Name == entryName).Chibi;
         ChibiEntryModifications[entryName] = true;
-        GraphicsFile texture = chibiGraphics.Animation.SetFrameAnimationAndGetTexture(framesAndTimings, chibiGraphics.Texture.Palette);
+        PnnQuantizer quantizer = new();
+        List<SKColor> palette = quantizer.GetPaletteFromImages([.. framesAndTimings.Select(f => f.Item1)], 256, log, true);
+        List<SKColor> exact = [.. framesAndTimings.SelectMany(f => f.Item1.Pixels).Where(c => c.Alpha > 0).Distinct()];
+        if (exact.Count < 256)
+            palette = exact;
+        else
+            palette.RemoveAll(c => c.Alpha == 0);
+        palette.Insert(0, SKColors.Transparent);
+        GraphicsFile texture =
+            chibiGraphics.Animation.SetFrameAnimationAndGetTexture(framesAndTimings, palette);
+        if (texture is null)
+        {
+            log.LogError("Failed to replace chibi animation: please ensure your frames are all the same size.");
+            return;
+        }
+        texture.Determinant = chibiGraphics.Texture.Determinant;
         texture.Index = chibiGraphics.Texture.Index;
+        texture.Unknown08 = chibiGraphics.Texture.Unknown08;
+        texture.RenderWidth = (short)(framesAndTimings[0].Item1.Width * chibiGraphics.Animation.AnimationEntries
+            .DistinctBy(a => ((FrameAnimationEntry)a).FrameOffset).Count());
+        texture.RenderHeight = (short)framesAndTimings[0].Item1.Height;
         chibiGraphics.Texture = texture;
+        ChibiAnimations[entryName] = GetChibiAnimation(entryName, null);
+        UnsavedChanges = true;
     }
 
     public List<(SKBitmap Frame, short Timing)> GetChibiAnimation(string entryName, ArchiveFile<GraphicsFile> grp)
@@ -94,10 +116,13 @@ public class ChibiItem : Item, IPreviewableGraphic
         {
             using MemoryStream textureStream = new();
             Texture.GetImage().Encode(textureStream, SKEncodedImageFormat.Png, 1);
-            IO.WriteBinaryFile(Path.Combine("assets", "graphics", $"{Texture.Index:X3}.png"), textureStream.ToArray(), project, log);
-            IO.WriteStringFile(Path.Combine("assets", "graphics", $"{Texture.Index:X3}.gi"), Texture.GetGraphicInfoFile(), project, log);
+            IO.WriteBinaryFile(Path.Combine("assets", "graphics", $"{Texture.Index:X3}.png"), textureStream.ToArray(),
+                project, log);
+            IO.WriteStringFile(Path.Combine("assets", "graphics", $"{Texture.Index:X3}.gi"),
+                Texture.GetGraphicInfoFile(), project, log);
 
-            IO.WriteBinaryFile(Path.Combine("assets", "graphics", $"{Animation.Index:X3}.bna"), Animation.GetBytes(), project, log);
+            IO.WriteBinaryFile(Path.Combine("assets", "graphics", $"{Animation.Index:X3}.bna"), Animation.GetBytes(),
+                project, log);
         }
     }
 

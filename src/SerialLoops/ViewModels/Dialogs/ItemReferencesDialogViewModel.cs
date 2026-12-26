@@ -2,7 +2,6 @@
 using System.Linq;
 using System.Windows.Input;
 using Avalonia.Controls;
-using Avalonia.Controls.Models.TreeDataGrid;
 using Avalonia.Controls.Templates;
 using HaruhiChokuretsuLib.Util;
 using ReactiveUI;

@@ -16,8 +16,6 @@ using SerialLoops.Assets;
 using SerialLoops.Lib.Items;
 using SerialLoops.Utility;
 using SerialLoops.ViewModels.Controls;
-using SerialLoops.ViewModels.Dialogs;
-using SerialLoops.Views.Dialogs;
 using SkiaSharp;
 
 namespace SerialLoops.ViewModels.Editors;

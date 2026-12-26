@@ -263,7 +263,7 @@ public static class Build
                 grpFile.InitializeFontFile();
             }
 
-            GraphicInfo graphicInfo = JsonSerializer.Deserialize<GraphicInfo>(File.ReadAllText(Path.Combine(Path.GetDirectoryName(filePath), $"{Path.GetFileNameWithoutExtension(filePath)}.gi")));
+            GraphicInfo graphicInfo = JsonSerializer.Deserialize<GraphicInfo>(File.ReadAllText(Path.Combine(Path.GetDirectoryName(filePath)!, $"{Path.GetFileNameWithoutExtension(filePath)}.gi")));
 
             graphicInfo.Set(grpFile);
             grpFile.SetImage(filePath, newSize: true);
