@@ -12,6 +12,7 @@ using HaruhiChokuretsuLib.Util;
 using ReactiveHistory;
 using ReactiveUI;
 using ReactiveUI.Binding;
+using ReactiveUI.SourceGenerators;
 using SerialLoops.Assets;
 using SerialLoops.Lib.Items;
 using SerialLoops.Utility;
@@ -22,11 +23,12 @@ namespace SerialLoops.ViewModels.Editors;
 
 public partial class CharacterSpriteEditorViewModel : EditorViewModel
 {
-    private CharacterSpriteItem _sprite;
+    private readonly CharacterSpriteItem _sprite;
     private CharacterItem _character;
     private bool _isLarge;
 
-    public AnimatedImageViewModel AnimatedImage { get; set; }
+    [Reactive]
+    public partial AnimatedImageViewModel AnimatedImage { get; set; }
 
     public ObservableCollection<CharacterItem> Characters { get; set; }
     public CharacterItem Character
@@ -68,7 +70,7 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
         }
     }
 
-    private StackHistory _history;
+    private readonly StackHistory _history;
 
     public ICommand ReplaceCommand { get; set; }
     public ICommand ExportFramesCommand { get; set; }
@@ -78,7 +80,7 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
     public KeyGesture UndoGesture { get; }
     public KeyGesture RedoGesture { get; }
 
-    public CharacterSpriteEditorViewModel(CharacterSpriteItem item, MainWindowViewModel mainWindow, ILogger log) : base(item, mainWindow, log)
+    public CharacterSpriteEditorViewModel(CharacterSpriteItem item, MainWindowViewModel mainWindow, ILogger log) : base(item, mainWindow, log, mainWindow.OpenProject)
     {
         _history = new();
 
@@ -131,7 +133,8 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
         short mouthPosX = mouthPosMatch.Success ? short.Parse(mouthPosMatch.Groups["x"].Value) : (short)0;
         short mouthPosY = mouthPosMatch.Success ? short.Parse(mouthPosMatch.Groups["y"].Value) : (short)0;
 
-        List<SKBitmap> eyeFrames = eyeFiles.OrderBy(f => f).Select(f => SKBitmap.Decode(f)).ToList();
+        eyeFiles.Sort();
+        List<SKBitmap> eyeFrames = [.. eyeFiles.Select(SKBitmap.Decode)];
         short[] eyeTimings = new short[eyeFrames.Count];
         Array.Fill<short>(eyeTimings, 32);
         for (int i = 0; i < eyeTimings.Length; i++)
@@ -143,7 +146,8 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
         }
         List<(SKBitmap Frame, short Timing)> eyeFramesAndTimings = eyeFrames.Zip(eyeTimings).ToList();
 
-        List<SKBitmap> mouthFrames = mouthFiles.OrderBy(f => f).Select(f => SKBitmap.Decode(f)).ToList();
+        mouthFiles.Sort();
+        List<SKBitmap> mouthFrames = [.. mouthFiles.Select(SKBitmap.Decode)];
         short[] mouthTimings = new short[mouthFrames.Count];
         Array.Fill<short>(mouthTimings, 32);
         for (int i = 0; i < mouthTimings.Length; i++)
@@ -156,6 +160,7 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
         List<(SKBitmap Frame, short Timing)> mouthFramesAndTimings = mouthFrames.Zip(mouthTimings).ToList();
 
         _sprite.SetSprite(baseLayout, eyeFramesAndTimings, mouthFramesAndTimings, eyePosX, eyePosY, mouthPosX, mouthPosY);
+        AnimatedImage = new(_sprite.GetLipFlapAnimation(_project));
         Description.UnsavedChanges = true;
     }
 
@@ -170,9 +175,9 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
 
             try
             {
-                using FileStream layoutStream = File.Create(Path.Combine(dir.Path.LocalPath, $"{_sprite.DisplayName}_BODY" +
-                    $"_E{_sprite.Graphics.EyeAnimation.AnimationX},{_sprite.Graphics.EyeAnimation.AnimationY}" +
-                    $"_M{_sprite.Graphics.MouthAnimation.AnimationX},{_sprite.Graphics.MouthAnimation.AnimationY}.png"));
+                await using FileStream layoutStream = File.Create(Path.Combine(dir.Path.LocalPath, $"{_sprite.DisplayName}_BODY" +
+                                                                                                   $"_E{_sprite.Graphics.EyeAnimation.AnimationX},{_sprite.Graphics.EyeAnimation.AnimationY}" +
+                                                                                                   $"_M{_sprite.Graphics.MouthAnimation.AnimationX},{_sprite.Graphics.MouthAnimation.AnimationY}.png"));
                 layout.Encode(layoutStream, SKEncodedImageFormat.Png, 1);
             }
             catch (Exception ex)
@@ -185,7 +190,7 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
             {
                 try
                 {
-                    using FileStream frameStream = File.Create(Path.Combine(dir.Path.LocalPath, $"{_sprite.DisplayName}_EYE_{i++:D3}_{timing}f.png"));
+                    await using FileStream frameStream = File.Create(Path.Combine(dir.Path.LocalPath, $"{_sprite.DisplayName}_EYE_{i++:D3}_{timing}f.png"));
                     frame.Encode(frameStream, SKEncodedImageFormat.Png, 1);
                 }
                 catch (Exception ex)
@@ -198,7 +203,7 @@ public partial class CharacterSpriteEditorViewModel : EditorViewModel
             {
                 try
                 {
-                    using FileStream frameStream = File.Create(Path.Combine(dir.Path.LocalPath, $"{_sprite.DisplayName}_MOUTH_{i++:D3}_{timing}f.png"));
+                    await using FileStream frameStream = File.Create(Path.Combine(dir.Path.LocalPath, $"{_sprite.DisplayName}_MOUTH_{i++:D3}_{timing}f.png"));
                     frame.Encode(frameStream, SKEncodedImageFormat.Png, 1);
                 }
                 catch (Exception ex)

@@ -52,14 +52,21 @@ public class CharacterSpriteItem(CharacterSprite sprite, CharacterDataFile chrda
 
     public List<(SKBitmap Frame, short Timing)> GetMouthFrames()
     {
-        return Graphics.MouthAnimation.GetAnimationFrames(Graphics.MouthTexture).Select(g => g.GetImage()).ToList()
-            .Zip(Graphics.MouthAnimation.AnimationEntries.Select(a => ((FrameAnimationEntry)a).Time)).ToList();
+        return
+        [
+            .. Graphics.MouthAnimation.GetAnimationFrames(Graphics.MouthTexture).Select(g => g.GetImage()).ToList()
+                .Zip(Graphics.MouthAnimation.AnimationEntries.Select(a => ((FrameAnimationEntry)a).Time)),
+        ];
     }
 
     public void SetSprite(SKBitmap layoutBitmap, List<(SKBitmap Frame, short Time)> eyeFramesAndTimings,
         List<(SKBitmap Frame, short Time)> mouthFramesAndTimings, short eyeX, short eyeY, short mouthX, short mouthY)
     {
-        List<SKColor> palette = SetBaseLayoutAndReturnPalette(layoutBitmap, _log);
+        List<SKColor> palette = Helpers.GetPaletteFromImages(
+            [layoutBitmap, .. eyeFramesAndTimings.Select(e => e.Frame), .. mouthFramesAndTimings.Select(m => m.Frame)],
+            255, log);
+        palette.Insert(0, SKColors.Transparent);
+        SetBaseLayout(layoutBitmap, palette);
         SetEyeAnimation(eyeFramesAndTimings, palette);
         SetMouthAnimation(mouthFramesAndTimings, palette);
         Graphics.EyeAnimation.AnimationX = eyeX;
@@ -73,11 +80,9 @@ public class CharacterSpriteItem(CharacterSprite sprite, CharacterDataFile chrda
         return GetClosedMouthAnimation(project).First().Frame;
     }
 
-    private List<SKColor> SetBaseLayoutAndReturnPalette(SKBitmap layoutBitmap, ILogger log)
+    private void SetBaseLayout(SKBitmap layoutBitmap, List<SKColor> palette)
     {
         List<LayoutEntry> layoutEntries = [];
-        List<SKColor> palette = Helpers.GetPaletteFromImage(layoutBitmap, 255, log);
-        palette.Insert(0, SKColors.Transparent);
         short srcX = 0, srcY = 0;
 
         List<(int W, int H)> sizes = [(256, 128), (256, 32)];
@@ -138,7 +143,7 @@ public class CharacterSpriteItem(CharacterSprite sprite, CharacterDataFile chrda
                         }
                     }
 
-                    if (allTransparent)
+                    if (allTransparent && srcX < texture.Width - 32 && srcY < texture.Height - 32)
                     {
                         x -= 32;
                         continue;
@@ -167,7 +172,6 @@ public class CharacterSpriteItem(CharacterSprite sprite, CharacterDataFile chrda
         }
 
         Graphics.BodyLayout.LayoutEntries = layoutEntries;
-        return palette;
     }
 
     private void SetEyeAnimation(List<(SKBitmap Frame, short Time)> framesAndTimings, List<SKColor> palette)
