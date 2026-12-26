@@ -134,8 +134,8 @@ public partial class VoicedLineEditorViewModel : EditorViewModel
                 _project.VoiceMap.VoiceMapEntries.Add(new()
                 {
                     VoiceFileName = Path.GetFileNameWithoutExtension(_vce.VoiceFile),
-                    Color = DialogueColor.WHITE,
-                    TargetScreen = SubtitleScreen == DsScreen.BOTTOM ? VoiceMapEntry.Screen.BOTTOM : VoiceMapEntry.Screen.TOP,
+                    Color = (DialogueColor)_subtitleColor,
+                    TargetScreen = SubtitleScreen == DsScreen.BOTTOM ? VoiceMapEntry.Screen.BOTTOM : _forceDropShadow ? VoiceMapEntry.Screen.TOP_FORCE_SHADOW : VoiceMapEntry.Screen.TOP,
                     Timer = (int)((double)header.TotalSamples / header.SampleRate * 180 + 30),
                 });
                 _project.VoiceMap.VoiceMapEntries[^1].SetSubtitle(_subtitle, _project.FontReplacement);
@@ -166,22 +166,22 @@ public partial class VoicedLineEditorViewModel : EditorViewModel
 
         _vce = item;
         VcePlayer = new(_vce, log, null);
-        VcePlayer.TrackDetails = _vce.AdxType.ToString();
+        VcePlayer.TrackDetails = GetAdxTypeDisplayString(_vce.AdxType);
         ReplaceCommand = ReactiveCommand.CreateFromTask(() => Replace(false));
         ReplaceAsAhxCommand = ReactiveCommand.CreateFromTask(() => Replace(true));
         ExportCommand = ReactiveCommand.CreateFromTask(Export);
         RestoreCommand = ReactiveCommand.Create(Restore);
-
-        ScreenSelector = new(DsScreen.BOTTOM, false);
-        ScreenSelector.ScreenChanged += (sender, args) =>
-        {
-            SubtitleScreen = ScreenSelector.SelectedScreen;
-        };
+        DialogueColorPalette = new(_project);
 
         _voiceMapEntry = _project.VoiceMap?.VoiceMapEntries.FirstOrDefault(v => v.VoiceFileName.Equals(Path.GetFileNameWithoutExtension(_vce.VoiceFile)));
         if (_voiceMapEntry is not null)
         {
-            DialogueColorPalette = new(_project);
+            ScreenSelector = new(_voiceMapEntry.TargetScreen == VoiceMapEntry.Screen.BOTTOM ? DsScreen.BOTTOM : DsScreen.TOP, false);
+            ScreenSelector.ScreenChanged += (_, _) =>
+            {
+                SubtitleScreen = ScreenSelector.SelectedScreen;
+            };
+
             _subtitleColor = (int)_voiceMapEntry.Color == 100 ? 0 : (int)_voiceMapEntry.Color;
             _subtitle = _voiceMapEntry.Subtitle;
             _subtitleScreen = _voiceMapEntry.TargetScreen == VoiceMapEntry.Screen.BOTTOM ? DsScreen.BOTTOM : DsScreen.TOP;
@@ -193,6 +193,14 @@ public partial class VoicedLineEditorViewModel : EditorViewModel
             this.WhenAnyValue(v => v.SubtitleScreen).ObserveWithHistory(s => SubtitleScreen = s, SubtitleScreen, _history);
             this.WhenAnyValue(v => v.ForceDropShadow).ObserveWithHistory(d => ForceDropShadow = d, ForceDropShadow, _history);
             this.WhenAnyValue(v => v.SubtitlePosition).ObserveWithHistory(p => SubtitlePosition = p, SubtitlePosition, _history);
+        }
+        else
+        {
+            ScreenSelector = new(DsScreen.BOTTOM, false);
+            ScreenSelector.ScreenChanged += (_, _) =>
+            {
+                SubtitleScreen = ScreenSelector.SelectedScreen;
+            };
         }
 
         UndoCommand = ReactiveCommand.Create(() => _history.Undo());
@@ -211,11 +219,11 @@ public partial class VoicedLineEditorViewModel : EditorViewModel
             ProgressDialogViewModel tracker = new(Strings.VoicedLineEditorReplaceLine);
             VcePlayer.Stop();
             tracker.InitializeTasks(() => _vce.Replace(openFile.Path.LocalPath, _project, Path.Combine(_project.ConfigUser.CachesDirectory, "vce", $"{_vce.Name}.wav"), _log,
-                    _voiceMapEntry),
+                    _voiceMapEntry, asAhx),
                 () => { });
             await new ProgressDialog { DataContext = tracker }.ShowDialog(Window.Window);
             VcePlayer.Stop();
-            VcePlayer.TrackDetails = _vce.AdxType.ToString();
+            VcePlayer.TrackDetails = GetAdxTypeDisplayString(_vce.AdxType);
         }
     }
 
@@ -231,15 +239,28 @@ public partial class VoicedLineEditorViewModel : EditorViewModel
     private void Restore()
     {
         VcePlayer.Stop();
-        File.Copy(Path.Combine(_project.BaseDirectory, "original", "vce", Path.GetFileName(_vce.VoiceFile)), Path.Combine(_project.BaseDirectory, _vce.VoiceFile), true);
+        File.Copy(Path.Combine(_project.BaseDirectory, "original", "vce", Path.GetFileName(_vce.VoiceFile)!), Path.Combine(_project.BaseDirectory, _vce.VoiceFile!), true);
         File.Copy(Path.Combine(_project.IterativeDirectory, "original", "vce", Path.GetFileName(_vce.VoiceFile)), Path.Combine(_project.IterativeDirectory, _vce.VoiceFile), true);
         AdxHeader header = new(File.ReadAllBytes(Path.Combine(_project.IterativeDirectory, _vce.VoiceFile)), _log);
+        _vce.AdxType = header.AdxEncoding;
+        VcePlayer.TrackDetails = GetAdxTypeDisplayString(_vce.AdxType);
         if (_voiceMapEntry is not null)
         {
             _voiceMapEntry.Timer = (int)((double)header.TotalSamples / header.SampleRate * 180 + 30);
             _vce.UnsavedChanges = true;
         }
         VcePlayer.Stop();
+    }
+
+    private string GetAdxTypeDisplayString(AdxEncoding adxType)
+    {
+        return adxType switch
+        {
+            AdxEncoding.Standard => Strings.AdxEncodingStandard,
+            AdxEncoding.Ahx10 => Strings.AdxEncodingAhx10,
+            AdxEncoding.Ahx11 => Strings.AdxEncodingAhx11,
+            _ => Strings.AdxEncodingUnsupported,
+        };
     }
 
     private void UpdatePreview()

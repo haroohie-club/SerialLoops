@@ -47,10 +47,6 @@ public partial class SoundPlayerPanelViewModel : ViewModelBase, IDisposable
         if (initializePlayer)
         {
             InitializePlayer();
-            _player.PlaybackStopped += (_, _) =>
-            {
-                Stop();
-            };
         }
         PlayPauseCommand = ReactiveCommand.Create(PlayPause_Executed);
         StopCommand = ReactiveCommand.Create(Stop_Executed);
@@ -61,6 +57,10 @@ public partial class SoundPlayerPanelViewModel : ViewModelBase, IDisposable
         _log.Log("Attempting to initialize sound player...");
         Sound = _item.GetWaveProvider(_log, true);
         _player = new(Sound, _log);
+        _player.PlaybackStopped += (_, _) =>
+        {
+            Stop();
+        };
         _log.Log("Sound player successfully initialized.");
     }
     public void Stop()

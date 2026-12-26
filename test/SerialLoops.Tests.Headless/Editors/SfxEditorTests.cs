@@ -2,7 +2,6 @@
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.NUnit;
@@ -175,7 +174,7 @@ public class SfxEditorTests
     }
 
     [AvaloniaTest]
-    public void SfxEditor_ButtonsAreResetWhenSfxEnds()
+    public async Task SfxEditor_ButtonsAreResetWhenSfxEnds()
     {
         SfxItem sfx = (SfxItem)_project.Items.First(i => i.Name == "SE_SSE000");
         SfxEditorViewModel editorVm = new(sfx, _mainWindowViewModel, _log);
@@ -196,8 +195,11 @@ public class SfxEditorTests
             Assert.That(buttons[1].IsEffectivelyEnabled, Is.True);
         }
 
-        SpinWait.SpinUntil(() => !editorVm.SfxPlayerPanel.StopButtonEnabled, TimeSpan.FromSeconds(10));
-        Dispatcher.UIThread.RunJobs();
+        for (int i = 0; i < 25 && editorVm.SfxPlayerPanel.StopButtonEnabled; i++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(200));
+        }
+
         window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"),
             TestContext.CurrentContext.Test.Name, ref currentFrame);
         using (Assert.EnterMultipleScope())

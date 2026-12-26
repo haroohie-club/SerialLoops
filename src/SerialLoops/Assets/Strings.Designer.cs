@@ -157,6 +157,42 @@ namespace SerialLoops.Assets {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to AHX 10.
+        /// </summary>
+        public static string AdxEncodingAhx10 {
+            get {
+                return ResourceManager.GetString("AdxEncodingAhx10", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AHX 11.
+        /// </summary>
+        public static string AdxEncodingAhx11 {
+            get {
+                return ResourceManager.GetString("AdxEncodingAhx11", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Standard ADX.
+        /// </summary>
+        public static string AdxEncodingStandard {
+            get {
+                return ResourceManager.GetString("AdxEncodingStandard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsupported.
+        /// </summary>
+        public static string AdxEncodingUnsupported {
+            get {
+                return ResourceManager.GetString("AdxEncodingUnsupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Anger Mark.
         /// </summary>
         public static string ANGER_MARK {
