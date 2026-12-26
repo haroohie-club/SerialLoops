@@ -24,33 +24,40 @@ namespace SerialLoops.Models;
 
 public class ScriptCommandTreeItem : ITreeItem, IViewFor<ScriptItemCommand>
 {
-    private TextBlock _textBlock = new();
-    StackPanel _panel = new()
-    {
-        Orientation = Orientation.Horizontal,
-        Spacing = 3,
-        Margin = new(2),
-    };
-
     public string Text { get; set; }
     public Avalonia.Svg.Svg Icon { get; set; } = null;
     public ObservableCollection<ITreeItem> Children { get; set; } = null;
     public bool IsExpanded { get; set; } = false;
+    private readonly ILogger _log;
+    private readonly MainWindow _window;
 
     public ScriptCommandTreeItem(ScriptItemCommand command, ILogger log, MainWindow window)
     {
         ViewModel = command;
-        this.OneWayBindUnsafe(ViewModel, vm => vm.Display, v => v._textBlock.Text);
-        _textBlock.VerticalAlignment = VerticalAlignment.Center;
-        _panel.Children.Add(_textBlock);
-        _panel[ToolTip.TipProperty] = Shared.GetScriptVerbHelp(ViewModel?.Verb ?? EventFile.CommandVerb.NOOP1);
-        _panel.ContextMenu = new();
-        _panel.ContextMenu.Items.Add(new MenuItem
+        _log = log;
+        _window = window;
+    }
+
+    public Control GetDisplay()
+    {
+        TextBlock textBlock = new();
+        textBlock.Bind(TextBlock.TextProperty, ViewModel!.WhenAnyValue(vm => vm.Display));
+        textBlock.VerticalAlignment = VerticalAlignment.Center;
+        StackPanel panel = new()
+        {
+            Children = { textBlock },
+            [ToolTip.TipProperty] = Shared.GetScriptVerbHelp(ViewModel?.Verb ?? EventFile.CommandVerb.NOOP1),
+            ContextMenu = new(),
+            Orientation = Orientation.Horizontal,
+            Spacing = 3,
+            Margin = new(2),
+        };
+        panel.ContextMenu.Items.Add(new MenuItem
         {
             Header = Strings.ScriptCommandSetQuickSaveText,
             Command = ReactiveCommand.Create(SetQuickSaveHere),
         });
-        _panel.ContextMenu.Items.Add(new MenuItem
+        panel.ContextMenu.Items.Add(new MenuItem
         {
             Header = Strings.ScriptCommandSetQuickSaveAdvancedText,
             Command = ReactiveCommand.CreateFromTask(async Task () =>
@@ -59,14 +66,14 @@ public class ScriptCommandTreeItem : ITreeItem, IViewFor<ScriptItemCommand>
                 {
                     return;
                 }
-                SaveSlotEditorDialogViewModel quickSaveEditorDialogVm = new(ViewModel.Project.ProjectSaveFile,
+                SaveSlotEditorDialogViewModel quickSaveEditorDialogVm = new(ViewModel!.Project.ProjectSaveFile,
                     ViewModel.Project.ProjectSaveFile!.Save.QuickSaveSlot,
-                    ViewModel.Project.ProjectSaveFile.Name, Strings.SaveEditorQuickSaveTab, ViewModel.Project, log, dontTreatAsQuickSave: true);
-                await new SaveSlotEditorDialog { DataContext = quickSaveEditorDialogVm }.ShowDialog(window);
+                    ViewModel.Project.ProjectSaveFile.Name, Strings.SaveEditorQuickSaveTab, ViewModel.Project, _log, dontTreatAsQuickSave: true);
+                await new SaveSlotEditorDialog { DataContext = quickSaveEditorDialogVm }.ShowDialog(_window);
             }),
         });
 
-        return;
+        return panel;
 
         bool SetQuickSaveHere()
         {
@@ -74,7 +81,7 @@ public class ScriptCommandTreeItem : ITreeItem, IViewFor<ScriptItemCommand>
             {
                 if (!(ViewModel?.Project.LoadProjectSave() ?? false))
                 {
-                    log.LogError("");
+                    _log.LogError("");
                     return false;
                 }
             }
@@ -100,7 +107,7 @@ public class ScriptCommandTreeItem : ITreeItem, IViewFor<ScriptItemCommand>
             }
             else
             {
-                log.LogWarning($"Unable to find references to current script '{ViewModel.Script.Name}' (0x{ViewModel.Script.Index:X3}' within other scenario. Could be dangerous!");
+                _log.LogWarning($"Unable to find references to current script '{ViewModel.Script.Name}' (0x{ViewModel.Script.Index:X3}' within other scenario. Could be dangerous!");
                 quickSave.ScenarioPosition = 1;
             }
             quickSave.EpisodeNumber = 1;
@@ -108,17 +115,12 @@ public class ScriptCommandTreeItem : ITreeItem, IViewFor<ScriptItemCommand>
             quickSave.CurrentScriptBlock = ViewModel.Script.ScriptSections.IndexOf(ViewModel.Section);
             quickSave.CurrentScriptCommand = ViewModel.Index;
 
-            quickSave.ApplyScriptPreview(ViewModel.CurrentPreview, script, ViewModel.Index, ViewModel.Project, log);
+            quickSave.ApplyScriptPreview(ViewModel.CurrentPreview, script, ViewModel.Index, ViewModel.Project, _log);
 
             File.WriteAllBytes(ViewModel.Project.ProjectSaveFile.SaveLoc, ViewModel.Project.ProjectSaveFile.Save.GetBytes());
 
             return true;
         }
-    }
-
-    public Control GetDisplay()
-    {
-        return _panel;
     }
 
     object IViewFor.ViewModel

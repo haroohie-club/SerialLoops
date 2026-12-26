@@ -11,18 +11,6 @@ namespace SerialLoops.Models;
 
 public class ScriptSectionTreeItem : ITreeItem, IViewFor<ReactiveScriptSection>
 {
-    private TextBlock _textBlock = new()
-    {
-        VerticalAlignment = VerticalAlignment.Center,
-    };
-    StackPanel _panel = new()
-    {
-        Orientation = Orientation.Horizontal,
-        VerticalAlignment = VerticalAlignment.Center,
-        Spacing = 3,
-        Margin = new(2),
-    };
-
     public string Text { get; set; }
     public Avalonia.Svg.Svg Icon { get; set; } = null;
     public ObservableCollection<ITreeItem> Children { get; set; }
@@ -32,14 +20,23 @@ public class ScriptSectionTreeItem : ITreeItem, IViewFor<ReactiveScriptSection>
     {
         ViewModel = section;
         this.OneWayBind(ViewModel, vm => vm.Commands, v => v.Children);
-        this.OneWayBindUnsafe(ViewModel, vm => vm.DisplayName, v => v._textBlock.Text);
         this.Bind(ViewModel, vm => vm.Name, v => v.Text);
-        _panel.Children.Add(_textBlock);
+
     }
 
     public Control GetDisplay()
     {
-        return _panel;
+        TextBlock textBlock = new() { VerticalAlignment = VerticalAlignment.Center, };
+        textBlock.Bind(TextBlock.TextProperty, ViewModel!.WhenAnyValue(vm => vm.DisplayName));
+        StackPanel panel = new()
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Spacing = 3,
+            Margin = new(2),
+        };
+        panel.Children.Add(textBlock);
+        return panel;
     }
 
     object IViewFor.ViewModel
