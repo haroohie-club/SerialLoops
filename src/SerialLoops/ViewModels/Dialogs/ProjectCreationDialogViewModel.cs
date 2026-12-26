@@ -1,4 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
@@ -16,13 +22,26 @@ namespace SerialLoops.ViewModels.Dialogs;
 
 public partial class ProjectCreationDialogViewModel : ViewModelBase
 {
-    private ILogger _log;
-    private MainWindowViewModel _mainWindow;
-    private ConfigUser _configUser;
+    private readonly ILogger _log;
+    private readonly MainWindowViewModel _mainWindow;
+    private readonly ConfigUser _configUser;
+
+    public static ObservableCollection<LocalizedLanguage> Languages =>
+    [
+        new("en", Strings.LanguageEnglish, "85F5D0109238AA9016388A049C557F821FB01B7C"),
+        new("ja", Strings.LanguageJapanese, "81D5C6316DBCEF9F4C51984ADCAAE171124EBB08"),
+        new("zh-Hans", Strings.LanguageChineseSimplified, ""),
+        new("it", Strings.LanguageItalian, ""),
+        new("ru", Strings.LanguageRussian, ""),
+        new("es", Strings.LanguageSpanish, ""),
+        new("pt-BR", Strings.LanguagePtBr, ""),
+        new("fr", Strings.LanguageFrench, ""),
+        new("de", Strings.LanguageGerman, ""),
+        new("el", Strings.LanguageGreek, ""),
+    ];
 
     public string ProjectName { get; set; }
-    public ComboBoxItem LanguageTemplateItem { get; set; }
-    public string LanguageTemplateCode => (string)LanguageTemplateItem?.Tag ?? "";
+    [Reactive] public partial LocalizedLanguage SelectedLanguage { get; set; } = Languages[0];
     [Reactive]
     public partial string RomPath { get; set; } = Strings.ProjectCreationNoRomSelected;
 
@@ -42,7 +61,7 @@ public partial class ProjectCreationDialogViewModel : ViewModelBase
         _configUser = configUser;
         Migrate = migrate;
         PickRomCommand = ReactiveCommand.CreateFromTask(PickRom);
-        CreateCommand = Migrate ? ReactiveCommand.Create<ProjectCreationDialog>(dialog => dialog.Close((RomPath, LanguageTemplateCode))) : ReactiveCommand.CreateFromTask<ProjectCreationDialog>(CreateProject);
+        CreateCommand = Migrate ? ReactiveCommand.Create<ProjectCreationDialog>(dialog => dialog.Close((RomPath, SelectedLanguage.Code))) : ReactiveCommand.CreateFromTask<ProjectCreationDialog>(CreateProject);
         CancelCommand = ReactiveCommand.Create<ProjectCreationDialog>((dialog) => dialog.Close());
     }
 
@@ -52,6 +71,13 @@ public partial class ProjectCreationDialogViewModel : ViewModelBase
         if (rom is not null)
         {
             RomPath = rom.Path.LocalPath;
+            string hash = string.Join("", SHA1.HashData(await File.ReadAllBytesAsync(RomPath)).Select(b => $"{b:X2}"));
+            LocalizedLanguage knownLang =
+                Languages.FirstOrDefault(l => l.Hash.Equals(hash, StringComparison.OrdinalIgnoreCase));
+            if (knownLang is not null)
+            {
+                SelectedLanguage = knownLang;
+            }
         }
     }
 
@@ -67,7 +93,7 @@ public partial class ProjectCreationDialogViewModel : ViewModelBase
         }
         else
         {
-            Project newProject = new(ProjectName, LanguageTemplateCode, _configUser, Strings.ResourceManager.GetString, _log);
+            Project newProject = new(ProjectName, SelectedLanguage.Code, _configUser, Strings.ResourceManager.GetString, _log);
             ProgressDialogViewModel tracker = new(Strings.ProjectCreationProgressMessage);
             tracker.InitializeTasks(() =>
             {
@@ -82,3 +108,5 @@ public partial class ProjectCreationDialogViewModel : ViewModelBase
         }
     }
 }
+
+public record LocalizedLanguage(string Code, string Name, string Hash);

@@ -18,9 +18,9 @@ namespace SerialLoops.ViewModels.Dialogs;
 
 public partial class ExportPatchDialogViewModel : ViewModelBase
 {
-    private Project _project;
-    private ILogger _log;
-    private const string EXPECTED_HASH = "81D5C6316DBCEF9F4C51984ADCAAE171124EBB08";
+    private readonly Project _project;
+    private readonly ILogger _log;
+    private const string ExpectedHash = "81D5C6316DBCEF9F4C51984ADCAAE171124EBB08";
 
     [Reactive]
     public partial string RomPath { get; set; }
@@ -31,7 +31,7 @@ public partial class ExportPatchDialogViewModel : ViewModelBase
     [Reactive]
     public partial string XDeltaPath { get; set; }
 
-    public string ExpectedRomHashString { get; } = string.Format(Strings.ExpectedRomHashLabel, EXPECTED_HASH);
+    public string ExpectedRomHashString { get; } = string.Format(Strings.ExpectedRomHashLabel, ExpectedHash);
 
     public ICommand OpenRomCommand { get; }
     public ICommand SelectXdeltaPathCommand { get; }
@@ -57,15 +57,9 @@ public partial class ExportPatchDialogViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(romPath))
         {
             RomPath = romPath;
-            BaseRomHash = string.Join("", SHA1.HashData(File.ReadAllBytes(romPath)).Select(b => $"{b:X2}"));
-            if (BaseRomHash.Equals(EXPECTED_HASH))
-            {
-                MatchSvgPath = string.Empty; // I'd like to have a green checkmark here
-            }
-            else
-            {
-                MatchSvgPath = "avares://SerialLooops/Assets/Icons/Warning.svg"; // Ideally this would be a red X ?
-            }
+            BaseRomHash = string.Join("", SHA1.HashData(await File.ReadAllBytesAsync(romPath)).Select(b => $"{b:X2}"));
+            MatchSvgPath = BaseRomHash.Equals(ExpectedHash) ? string.Empty : // I'd like to have a green checkmark here
+                "avares://SerialLooops/Assets/Icons/Warning.svg"; // Ideally this would be a red X ?
         }
     }
 
