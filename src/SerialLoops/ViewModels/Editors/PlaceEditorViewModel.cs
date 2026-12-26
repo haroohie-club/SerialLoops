@@ -10,8 +10,8 @@ namespace SerialLoops.ViewModels.Editors;
 
 public partial class PlaceEditorViewModel : EditorViewModel
 {
-    private PlaceItem _place;
-    private SKTypeface _msGothicHaruhi;
+    private readonly PlaceItem _place;
+    private readonly SKTypeface _msGothicHaruhi;
 
     [Reactive]
     public partial SKBitmap Preview { get; set; }
@@ -24,7 +24,6 @@ public partial class PlaceEditorViewModel : EditorViewModel
             _place.PlaceName = value;
             this.RaisePropertyChanged();
             Preview = _place.GetNewPlaceGraphic(_msGothicHaruhi);
-            _place.PlaceGraphic.SetImage(Preview);
             _place.UnsavedChanges = true;
         }
     }

@@ -148,7 +148,7 @@ public class PlaceEditorTests
     public void PlaceEditor_PreviewIsTheSameAfterReopening(string name, int grpIndex, string displayName)
     {
         PlaceItem place = GetPlaceItem(name, grpIndex, displayName);
-        PlaceEditorViewModel editorVm = new(place, _mainWindowViewModel, _log) { PlaceName = "Test Place" };
+        PlaceEditorViewModel editorVm = new(place, _mainWindowViewModel, _log);
 
         SKBitmap transparentPreview = editorVm.Preview.Copy();
         for (int y = 0; y < transparentPreview.Height; y++)
@@ -161,6 +161,8 @@ public class PlaceEditorTests
                 }
             }
         }
+
+        editorVm.PlaceName = "Test Place";
 
         using MemoryStream changedPreview = new();
         transparentPreview.Encode(changedPreview, SKEncodedImageFormat.Png, GraphicsFile.PNG_QUALITY);
