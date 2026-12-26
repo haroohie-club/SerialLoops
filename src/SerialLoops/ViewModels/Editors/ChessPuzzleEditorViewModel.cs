@@ -23,17 +23,16 @@ public partial class ChessPuzzleEditorViewModel : EditorViewModel
     [Reactive]
     public partial ObservableCollection<ChessPieceOnBoard> Pieces { get; private set; }
 
-    private bool _removeMovesLimit = false;
-
     public bool RemoveMovesLimit
     {
-        get => _removeMovesLimit;
+        get;
         set
         {
-            this.RaiseAndSetIfChanged(ref _removeMovesLimit, value);
+            this.RaiseAndSetIfChanged(ref field, value);
             NumMovesLimit = value ? 10000 : 5;
         }
-    }
+    } = false;
+
     [Reactive]
     public partial int NumMovesLimit { get; set; } = 5;
     private int _numMoves;
@@ -91,6 +90,7 @@ public partial class ChessPuzzleEditorViewModel : EditorViewModel
         _numMoves = _chessPuzzle.ChessPuzzle.NumMoves;
         _timeLimit = _chessPuzzle.ChessPuzzle.TimeLimit;
         _unknown08 = _chessPuzzle.ChessPuzzle.Unknown08;
+        RemoveMovesLimit = _numMoves > 5;
 
         UndoCommand = ReactiveCommand.Create(() => _history.Undo());
         RedoCommand = ReactiveCommand.Create(() => _history.Redo());
@@ -102,20 +102,48 @@ public partial class ChessPuzzleEditorViewModel : EditorViewModel
     {
         if (newIndex < 0 || newIndex >= _chessPuzzle.ChessPuzzle.Chessboard.Length)
         {
-            Pieces.RemoveAt(currentIndex);
-            Pieces.Insert(currentIndex, new(ChessFile.ChessPiece.Empty, newIndex, _project, this));
+            RemovePiece(currentIndex, withHistory);
+            return;
         }
+
         Pieces.Swap(currentIndex, newIndex);
         Pieces[currentIndex].Move(currentIndex);
         Pieces[newIndex].Move(newIndex);
-        _chessPuzzle.ChessPuzzle.Chessboard = [.. Pieces.Select(p => p.Piece)];
-        _chessPuzzle.UnsavedChanges = true;
+        UpdateChessboard();
 
         if (withHistory)
         {
             _history.Undos.Push(new(() => MovePiece(newIndex, currentIndex, withHistory: false),
                 () => MovePiece(currentIndex, newIndex, withHistory: false), "Undo", "Redo"));
         }
+    }
+
+    private void RemovePiece(int index, bool withHistory = true)
+    {
+        ChessFile.ChessPiece piece = Pieces[index].Piece;
+        if (piece == ChessFile.ChessPiece.Empty)
+        {
+            return;
+        }
+
+        SetPiece(index, ChessFile.ChessPiece.Empty);
+        if (withHistory)
+        {
+            _history.Undos.Push(new(() => SetPiece(index, piece),
+                () => SetPiece(index, ChessFile.ChessPiece.Empty), "Undo", "Redo"));
+        }
+    }
+
+    private void SetPiece(int index, ChessFile.ChessPiece piece)
+    {
+        Pieces[index] = new(piece, index, Window.OpenProject, this);
+        UpdateChessboard();
+    }
+
+    private void UpdateChessboard()
+    {
+        _chessPuzzle.ChessPuzzle.Chessboard = [.. Pieces.Select(p => p.Piece)];
+        _chessPuzzle.UnsavedChanges = true;
     }
 }
 

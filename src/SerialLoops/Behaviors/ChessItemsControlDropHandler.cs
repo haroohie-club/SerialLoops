@@ -26,9 +26,13 @@ public class ChessItemsControlDropHandler : DropHandlerBase
         int sourceIndex = pieces.IndexOf(sourceContext);
         int targetIndex = pieces.IndexOf(targetItem);
 
-        if (sourceIndex < 0 || targetIndex < 0)
+        if (sourceIndex < 0)
         {
             return false;
+        }
+        if (targetIndex < 0)
+        {
+            targetIndex = -1;
         }
 
         switch (e.DragEffects)

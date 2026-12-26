@@ -107,7 +107,7 @@ public partial class Project
     [JsonIgnore]
     public Dictionary<int, GraphicsFile> LayoutFiles { get; set; } = [];
     [JsonIgnore]
-    public Dictionary<ChessFile.ChessPiece, SKBitmap> ChessPieceImages { get; private set; }
+    public Dictionary<ChessFile.ChessPiece, SKBitmap> ChessPieceImages { get; internal set; }
     [JsonIgnore]
     public GraphicsFile DialoguePaletteFile { get; set; }
     [JsonIgnore]

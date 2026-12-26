@@ -44,7 +44,8 @@
         <ItemsControl Grid.Column="0" Grid.Row="0" ItemsSource="{Binding Pieces}" Classes="ItemsDragAndDrop">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <Canvas Width="{Binding EmptyChessboard.Width}" Height="{Binding EmptyChessboard.Height}"/>
+                    <Canvas Width="{Binding EmptyChessboard.Width}" Height="{Binding EmptyChessboard.Height}"
+                            Background="Transparent"/>
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.DataTemplates>
