@@ -14,7 +14,7 @@
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" Version="15.0.0.100" />
     <PackageReference Include="HaroohieClub.NitroPacker" Version="3.3.5" />
-    <PackageReference Include="HaruhiChokuretsuLib" Version="0.57.2" />
+    <PackageReference Include="HaruhiChokuretsuLib" Version="0.57.3" />
     <PackageReference Include="NAudio.Vorbis" Version="3.0.0" />
     <PackageReference Include="NLayer" Version="3.1.1" />
     <PackageReference Include="NLayer.NAudioSupport" Version="3.1.1" />

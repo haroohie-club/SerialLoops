@@ -1278,6 +1278,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     {
                         OpenProject.RecalculateEventTable();
                         IO.WriteStringFile(Path.Combine("assets", "events", $"{OpenProject.EventTableFile.Index:X3}.s"), OpenProject.EventTableFile.GetSource(includes), OpenProject, Log);
+                        savedEventTable = true;
                     }
                     EventFile evt = ((ScriptItem)item).Event;
                     evt.CollectGarbage();
