@@ -2,6 +2,7 @@
 using ReactiveUI;
 using ReactiveUI.Binding;
 using ReactiveUI.SourceGenerators;
+using SerialLoops.Lib.Items;
 using SerialLoops.Models;
 using SerialLoops.ViewModels.Panels;
 
@@ -21,8 +22,10 @@ public partial class ScenarioCommandEditorViewModel : ViewModelBase
         set
         {
             this.RaiseAndSetIfChanged(ref _parameter, value);
-            SelectedScenarioCommand.Parameter = $"{_parameter:N0}";
+            SelectedScenarioCommand.Parameter = $"{_parameter:D}";
             SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter = _parameter;
+            SelectedScenarioCommand.Scenario.ScenarioCommands[SelectedScenarioCommand.CommandIndex] =
+                (SelectedScenarioCommand.Verb, SelectedScenarioCommand.Parameter);
             SelectedScenarioCommand.Scenario.UnsavedChanges = true;
         }
     }

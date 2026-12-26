@@ -23,18 +23,17 @@ namespace SerialLoops.ViewModels.Editors;
 
 public partial class ScenarioEditorViewModel : EditorViewModel
 {
-    private ScenarioItem _scenario;
-    private PrettyScenarioCommand _selectedCommand;
+    private readonly ScenarioItem _scenario;
 
     public ObservableCollection<PrettyScenarioCommand> Commands { get; set; }
 
     public PrettyScenarioCommand SelectedCommand
     {
-        get => _selectedCommand;
+        get;
         set
         {
-            this.RaiseAndSetIfChanged(ref _selectedCommand, value);
-            if (_selectedCommand is not null)
+            this.RaiseAndSetIfChanged(ref field, value);
+            if (field is not null)
             {
                 CurrentCommandViewModel = GetScenarioCommandEditor(SelectedCommand);
             }
@@ -44,10 +43,11 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             }
         }
     }
+
     [Reactive]
     public partial ScenarioCommandEditorViewModel CurrentCommandViewModel { get; set; }
 
-    private StackHistory _history;
+    private readonly StackHistory _history;
 
     public ICommand AddCommand { get; set; }
     public ICommand DeleteCommand { get; set; }
@@ -93,7 +93,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             };
             ScenarioCommand newCommand = new((ScenarioVerb)newVerb, param);
             _scenario.Scenario.Commands.Insert(selectedIndex + 1, newCommand);
-            Commands.Insert(selectedIndex + 1, new(_scenario.GetCommandMacro(newCommand), selectedIndex + 1, _scenario));
+            PrettyAdd(selectedIndex + 1, new(_scenario.GetCommandMacro(newCommand), selectedIndex + 1, _scenario));
             if (SelectedCommand is not null)
             {
                 SelectedCommand.CommandIndex = Commands.IndexOf(SelectedCommand);
@@ -103,14 +103,25 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             _history.Snapshot(() =>
             {
                 _scenario.Scenario.Commands.RemoveAt(selectedIndex + 1);
-                Commands.RemoveAt(selectedIndex + 1);
+                PrettyDelete(selectedIndex + 1);
             }, () =>
             {
                 _scenario.Scenario.Commands.Insert(selectedIndex + 1, newCommand);
-                Commands.Insert(selectedIndex + 1, new(_scenario.GetCommandMacro(newCommand), selectedIndex + 1, _scenario));
+                PrettyAdd(selectedIndex + 1, new(_scenario.GetCommandMacro(newCommand), selectedIndex + 1, _scenario));
             });
         }
     }
+
+    private void PrettyAdd(int index, PrettyScenarioCommand command)
+    {
+        _scenario.ScenarioCommands.Insert(index, (command.Verb, command.Parameter));
+        Commands.Insert(index, command);
+        for (int i = index + 1; i < Commands.Count; i++)
+        {
+            Commands[i].CommandIndex++;
+        }
+    }
+
     private void Delete()
     {
         int selectedIndex = Commands.IndexOf(SelectedCommand);
@@ -122,21 +133,32 @@ public partial class ScenarioEditorViewModel : EditorViewModel
         PrettyScenarioCommand prettyCommand = Commands[selectedIndex];
         ScenarioCommand command = _scenario.Scenario.Commands[selectedIndex];
 
-        Commands.RemoveAt(selectedIndex);
+        PrettyDelete(selectedIndex);
         _scenario.Scenario.Commands.RemoveAt(selectedIndex);
 
         Description.UnsavedChanges = true;
 
         _history.Snapshot(() =>
         {
-            Commands.Insert(selectedIndex, prettyCommand);
+            PrettyAdd(selectedIndex, prettyCommand);
             _scenario.Scenario.Commands.Insert(selectedIndex, command);
         }, () =>
         {
-            Commands.RemoveAt(selectedIndex);
+            PrettyDelete(selectedIndex);
             _scenario.Scenario.Commands.RemoveAt(selectedIndex);
         });
     }
+
+    private void PrettyDelete(int index)
+    {
+        _scenario.ScenarioCommands.RemoveAt(index);
+        Commands.RemoveAt(index);
+        for (int i = index; i < Commands.Count; i++)
+        {
+            Commands[i].CommandIndex--;
+        }
+    }
+
     private async Task Clear()
     {
         if (await Window.Window.ShowMessageBoxAsync(Strings.ScenarioEditorClearScenarioLabel, Strings.ScenarioEditorClearCommandsMessage,
@@ -144,6 +166,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
         {
             Commands.Clear();
             _scenario.Scenario.Commands.Clear();
+            _history.Clear();
 
             Description.UnsavedChanges = true;
         }
@@ -156,7 +179,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             return;
         }
 
-        Commands.Swap(selectedIndex, selectedIndex - 1);
+        PrettySwap(selectedIndex, selectedIndex - 1);
         _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex - 1);
         SelectedCommand = Commands.ElementAt(selectedIndex - 1);
 
@@ -164,11 +187,11 @@ public partial class ScenarioEditorViewModel : EditorViewModel
 
         _history.Snapshot(() =>
         {
-            Commands.Swap(selectedIndex, selectedIndex - 1);
+            PrettySwap(selectedIndex, selectedIndex - 1);
             _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex - 1);
         }, () =>
         {
-            Commands.Swap(selectedIndex, selectedIndex - 1);
+            PrettySwap(selectedIndex, selectedIndex - 1);
             _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex - 1);
         });
     }
@@ -180,7 +203,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             return;
         }
 
-        Commands.Swap(selectedIndex, selectedIndex + 1);
+        PrettySwap(selectedIndex, selectedIndex + 1);
         _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex + 1);
         SelectedCommand = Commands.ElementAt(selectedIndex + 1);
 
@@ -188,13 +211,21 @@ public partial class ScenarioEditorViewModel : EditorViewModel
 
         _history.Snapshot(() =>
         {
-            Commands.Swap(selectedIndex, selectedIndex + 1);
+            PrettySwap(selectedIndex, selectedIndex + 1);
             _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex + 1);
         }, () =>
         {
-            Commands.Swap(selectedIndex, selectedIndex + 1);
+            PrettySwap(selectedIndex, selectedIndex + 1);
             _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex + 1);
         });
+    }
+
+    private void PrettySwap(int firstIndex, int secondIndex)
+    {
+        _scenario.ScenarioCommands.Swap(firstIndex, secondIndex);
+        (Commands[firstIndex].CommandIndex, Commands[secondIndex].CommandIndex) = (Commands[secondIndex].CommandIndex,
+            Commands[firstIndex].CommandIndex);
+        Commands.Swap(firstIndex, secondIndex);
     }
 
     private ScenarioCommandEditorViewModel GetScenarioCommandEditor(PrettyScenarioCommand command)

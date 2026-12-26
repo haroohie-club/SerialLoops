@@ -24,6 +24,8 @@ public class LoadSceneScenarioCommandEditorViewModel : ScenarioCommandEditorView
             _parameter = _scene.Event.Index;
             SelectedScenarioCommand.Parameter = _scene.DisplayName;
             SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter = _parameter;
+            SelectedScenarioCommand.Scenario.ScenarioCommands[SelectedScenarioCommand.CommandIndex] =
+                (SelectedScenarioCommand.Verb, SelectedScenarioCommand.Parameter);
             SelectedScenarioCommand.Scenario.UnsavedChanges = true;
         }
     }

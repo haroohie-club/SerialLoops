@@ -14,7 +14,7 @@ public class RouteSelectScenarioCommandEditorViewModel : ScenarioCommandEditorVi
 {
     public ObservableCollection<GroupSelectionItem> GroupSelections { get; set; }
 
-    public GroupSelectionItem _groupSelection;
+    private GroupSelectionItem _groupSelection;
     public GroupSelectionItem GroupSelection
     {
         get => _groupSelection;
@@ -24,6 +24,8 @@ public class RouteSelectScenarioCommandEditorViewModel : ScenarioCommandEditorVi
             _parameter = GroupSelections.IndexOf(_groupSelection);
             SelectedScenarioCommand.Parameter = _groupSelection.DisplayName;
             SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter = _parameter;
+            SelectedScenarioCommand.Scenario.ScenarioCommands[SelectedScenarioCommand.CommandIndex] =
+                (SelectedScenarioCommand.Verb, SelectedScenarioCommand.Parameter);
             SelectedScenarioCommand.Scenario.UnsavedChanges = true;
         }
     }

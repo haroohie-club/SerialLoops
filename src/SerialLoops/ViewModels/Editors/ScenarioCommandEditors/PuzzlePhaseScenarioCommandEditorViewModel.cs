@@ -24,6 +24,8 @@ public class PuzzlePhaseScenarioCommandEditorViewModel : ScenarioCommandEditorVi
             _parameter = _puzzle.Puzzle.Index;
             SelectedScenarioCommand.Parameter = _puzzle.DisplayName;
             SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter = _parameter;
+            SelectedScenarioCommand.Scenario.ScenarioCommands[SelectedScenarioCommand.CommandIndex] =
+                (SelectedScenarioCommand.Verb, SelectedScenarioCommand.Parameter);
             SelectedScenarioCommand.Scenario.UnsavedChanges = true;
         }
     }
