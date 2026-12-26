@@ -11,8 +11,8 @@
   <ItemGroup>
     <PackageReference Include="BunLabs.NAudio.Flac" Version="2.0.1" />
     <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" Version="15.0.0.100" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.1.301" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.macOS" Version="14.2.1.301" />
     <PackageReference Include="HaroohieClub.NitroPacker" Version="3.3.5" />
     <PackageReference Include="HaruhiChokuretsuLib" Version="0.57.3" />
     <PackageReference Include="NAudio.Vorbis" Version="3.0.0" />
