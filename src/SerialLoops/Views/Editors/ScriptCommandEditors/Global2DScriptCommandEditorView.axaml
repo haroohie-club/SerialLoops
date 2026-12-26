@@ -14,7 +14,7 @@
                        Minimum="{Binding MinShort}"
                        Maximum="{Binding MaxShort}"
                        Value="{Binding Value}"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
     </Grid>
 </UserControl>
 

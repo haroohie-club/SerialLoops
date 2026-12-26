@@ -20,7 +20,7 @@
 
         <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="{x:Static assets:Strings.ScriptParamVolume}"/>
         <NumericUpDown Grid.Column="1" Grid.Row="2" Margin="10,0,0,0" Minimum="0" Maximum="100" Value="{Binding Volume}"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
         <StackPanel Grid.Column="0" Grid.Row="3" Orientation="Horizontal" Spacing="3">
             <TextBlock VerticalAlignment="Center" Text="{x:Static assets:Strings.ScriptParamLoadSound}"/>
@@ -35,7 +35,7 @@
                  ToolTip.Tip="{x:Static assets:Strings.FramesToSecondsHelp}"/>
         </StackPanel>
         <NumericUpDown Grid.Column="1" Grid.Row="4" Margin="10,0,0,0" Value="{Binding CrossfadeTime}"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer" Minimum="{Binding CrossfadeMin}" Maximum="{Binding CrossfadeMax}"
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" Minimum="{Binding CrossfadeMin}" Maximum="{Binding CrossfadeMax}"
                        IsEnabled="{Binding !LoadSound}"/>
     </Grid>
 </UserControl>

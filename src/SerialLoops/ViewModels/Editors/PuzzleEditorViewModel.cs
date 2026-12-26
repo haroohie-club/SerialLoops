@@ -29,7 +29,7 @@ public class PuzzleEditorViewModel : EditorViewModel
         set
         {
             this.RaiseAndSetIfChanged(ref _map, value);
-            _puzzle.Puzzle.Settings.MapId = _map.Map.Index;
+            _puzzle.Puzzle.Settings.MapId = _map.QmapIndex;
             _puzzle.UnsavedChanges = true;
         }
     }

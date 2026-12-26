@@ -14,6 +14,6 @@
                  ToolTip.Tip="{x:Static assets:Strings.FramesToSecondsHelp}"/>
         </StackPanel>
         <NumericUpDown Grid.Row="0" Margin="10,0,0,0" Grid.Column="1" Minimum="0" Maximum="1023" Value="{Binding WaitTime}"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
     </Grid>
 </UserControl>

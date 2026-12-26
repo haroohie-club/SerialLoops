@@ -13,7 +13,7 @@
         <NumericUpDown Grid.Row="0" Grid.Column="1" Margin="10,0,0,0"
                        Value="{Binding ScenesToSkip}"
                        Minimum="0" Maximum="{Binding MaxShort}"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
     </Grid>
 </UserControl>
 

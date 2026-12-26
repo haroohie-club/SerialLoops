@@ -49,7 +49,7 @@
 
         <TextBlock Grid.Column="0" Grid.Row="6" VerticalAlignment="Center" Text="{x:Static assets:Strings.TopicEditorPuzzlePhaseGroup}"/>
         <NumericUpDown Grid.Column="1" Grid.Row="6" Margin="10,0,0,0" Value="{Binding PuzzlePhaseGroup}" Minimum="1" Maximum="8"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
         <controls:HeaderedContentControlWithSvg Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="7" Header="{x:Static assets:Strings.TopicEditorGainedTimesTable}"
                                                 IconPath="avares://SerialLoops/Assets/Icons/Help.svg"
@@ -58,14 +58,14 @@
                 <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.TopicEditorBaseTimeGainLabel}"/>
                 <StackPanel Grid.Column="1" Grid.Row="0" Margin="10,0,0,0" Orientation="Horizontal" Spacing="3">
                     <NumericUpDown Value="{Binding BaseTimeGain}" Minimum="0" Maximum="{Binding MaxShort}"
-                                   FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                     <TextBlock Text="{x:Static assets:Strings.SecondsLabel}" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="{x:Static assets:Strings.TopicEditorKyonTimePercentage}"/>
                 <StackPanel Grid.Column="1" Grid.Row="1" Margin="10,0,0,0" Orientation="Horizontal">
                     <NumericUpDown Value="{Binding KyonTimePercentage}" Minimum="0" Maximum="{Binding MaxShort}"
-                                   FormatString="N0" Increment="1" ParsingNumberStyle="Integer" VerticalAlignment="Center"/>
+                                   FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" VerticalAlignment="Center"/>
                     <TextBlock Text="{x:Static assets:Strings.PercentSign}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Grid.Row="1" Margin="10,0,0,0" Orientation="Horizontal" Spacing="2"
@@ -77,7 +77,7 @@
                 <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="{x:Static assets:Strings.TopicEditorMikuruTimePercentage}"/>
                 <StackPanel Grid.Column="1" Grid.Row="2" Margin="10,0,0,0" Orientation="Horizontal">
                     <NumericUpDown Value="{Binding MikuruTimePercentage}" Minimum="0" Maximum="{Binding MaxShort}"
-                                   FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                     <TextBlock Text="{x:Static assets:Strings.PercentSign}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Grid.Row="2" Margin="10,0,0,0" Orientation="Horizontal" Spacing="2"
@@ -89,7 +89,7 @@
                 <TextBlock Grid.Column="0" Grid.Row="3" VerticalAlignment="Center" Text="{x:Static assets:Strings.TopicEditorNagatoTimePercentage}"/>
                 <StackPanel Grid.Column="1" Grid.Row="3" Margin="10,0,0,0" Orientation="Horizontal">
                     <NumericUpDown Value="{Binding NagatoTimePercentage}" Minimum="0" Maximum="{Binding MaxShort}"
-                                   FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                     <TextBlock Text="{x:Static assets:Strings.PercentSign}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Grid.Row="3" Margin="10,0,0,0" Orientation="Horizontal" Spacing="2"
@@ -101,7 +101,7 @@
                 <TextBlock Grid.Column="0" Grid.Row="4" VerticalAlignment="Center" Text="{x:Static assets:Strings.TopicEditorKoizumiTimePercentage}"/>
                 <StackPanel Grid.Column="1" Grid.Row="4" Margin="10,0,0,0" Orientation="Horizontal">
                     <NumericUpDown Value="{Binding KoizumiTimePercentage}" Minimum="0" Maximum="{Binding MaxShort}"
-                                   FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                     <TextBlock Text="{x:Static assets:Strings.PercentSign}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Grid.Row="4" Margin="10,0,0,0" Orientation="Horizontal" Spacing="2"

@@ -35,7 +35,7 @@
                         <DataTemplate x:DataType="models:ReactiveFrameWithTiming">
                             <StackPanel Orientation="Vertical" Spacing="5">
                                 <Image Source="{Binding Frame, Converter={x:Static utiltiy:SLConverters.SKBitmapToAvaloniaConverter}}" Stretch="None"/>
-                                <NumericUpDown Minimum="0" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" Value="{Binding Timing}"/>
+                                <NumericUpDown Minimum="0" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" Value="{Binding Timing}"/>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>

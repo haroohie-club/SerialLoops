@@ -56,7 +56,7 @@
             <Svg Path="avares://SerialLoops/Assets/Icons/Help.svg" Width="16" VerticalAlignment="Center" ToolTip.Tip="{x:Static assets:Strings.CharacterEditorTextTimerHelp}"/>
         </StackPanel>
         <NumericUpDown Grid.Row="7" Grid.Column="1" Value="{Binding TextTimer}"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
     </Grid>
 </UserControl>
 
