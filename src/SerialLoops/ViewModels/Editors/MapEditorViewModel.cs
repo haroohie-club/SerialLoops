@@ -39,6 +39,7 @@ public partial class MapEditorViewModel : EditorViewModel
     public ObservableCollection<HighlightedSpace> ObjectPositions { get; } = [];
 
     private bool _bgLayerDisplayed = true;
+
     public bool BgLayerDisplayed
     {
         get => _bgLayerDisplayed;
@@ -51,7 +52,9 @@ public partial class MapEditorViewModel : EditorViewModel
             }
         }
     }
+
     private bool _bgObjectLayerDisplayed = true;
+
     public bool BgObjectLayerDisplayed
     {
         get => _bgObjectLayerDisplayed;
@@ -64,55 +67,36 @@ public partial class MapEditorViewModel : EditorViewModel
             }
         }
     }
-    [Reactive]
-    public partial bool ObjectLayerDisplayed { get; set; } = true;
-    [Reactive]
-    public partial bool BgOcclusionLayerDisplayed { get; set; } = true;
-    [Reactive]
-    public partial bool ScrollingBgDisplayed { get; set; }
-    [Reactive]
-    public partial bool InfoLayerDisplayed { get; set; }
-    [Reactive]
-    public partial bool BgJunkLayerDisplayed { get; set; }
-    [Reactive]
-    public partial bool ObjectJunkLayerDisplayed { get; set; }
 
-    [Reactive]
-    public partial bool InteractableObjectsDisplayed { get; set; }
-    [Reactive]
-    public partial bool Unknown2sDisplayed { get; set; }
-    [Reactive]
-    public partial bool ObjectPositionsDisplayed { get; set; }
+    [Reactive] public partial bool ObjectLayerDisplayed { get; set; } = true;
+    [Reactive] public partial bool BgOcclusionLayerDisplayed { get; set; } = true;
+    [Reactive] public partial bool ScrollingBgDisplayed { get; set; }
+    [Reactive] public partial bool InfoLayerDisplayed { get; set; }
+    [Reactive] public partial bool BgJunkLayerDisplayed { get; set; }
+    [Reactive] public partial bool ObjectJunkLayerDisplayed { get; set; }
 
-    [Reactive]
-    public partial bool DrawPathingMap { get; set; }
-    [Reactive]
-    public partial bool DrawStartingPoint { get; set; }
-    [Reactive]
-    public partial bool DrawOrigin { get; set; }
-    [Reactive]
-    public partial bool DrawBoundary { get; set; }
-    [Reactive]
-    public partial bool DrawCameraTruckingDefinitions { get; set; }
+    [Reactive] public partial bool InteractableObjectsDisplayed { get; set; }
+    [Reactive] public partial bool Unknown2sDisplayed { get; set; }
+    [Reactive] public partial bool ObjectPositionsDisplayed { get; set; }
 
-    [Reactive]
-    public partial int CanvasWidth { get; set; }
-    [Reactive]
-    public partial int CanvasHeight { get; set; }
-    [Reactive]
-    public partial int ScrollingBgTileWidth { get; set; }
-    [Reactive]
-    public partial int ScrollingBgTileHeight { get; set; }
-    [Reactive]
-    public partial int ScrollingBgHorizontalTileCount { get; set; }
+    [Reactive] public partial bool DrawPathingMap { get; set; }
+    [Reactive] public partial bool DrawStartingPoint { get; set; }
+    [Reactive] public partial bool DrawOrigin { get; set; }
+    [Reactive] public partial bool DrawBoundary { get; set; }
+    [Reactive] public partial bool DrawCameraTruckingDefinitions { get; set; }
+
+    [Reactive] public partial int CanvasWidth { get; set; }
+    [Reactive] public partial int CanvasHeight { get; set; }
+    [Reactive] public partial int ScrollingBgTileWidth { get; set; }
+    [Reactive] public partial int ScrollingBgTileHeight { get; set; }
+    [Reactive] public partial int ScrollingBgHorizontalTileCount { get; set; }
     public ObservableCollection<ScrollingBgWrapper> ScrollingBgTileSource { get; } = [];
 
-    [Reactive]
-    public partial int StartingPointX { get; set; }
-    [Reactive]
-    public partial int StartingPointY { get; set; }
+    [Reactive] public partial int StartingPointX { get; set; }
+    [Reactive] public partial int StartingPointY { get; set; }
 
     private LayoutEntryWithImage _origin;
+
     public short OriginX
     {
         get => _origin.ScreenX;
@@ -122,6 +106,7 @@ public partial class MapEditorViewModel : EditorViewModel
             this.RaisePropertyChanged();
         }
     }
+
     public short OriginY
     {
         get => _origin.ScreenY;
@@ -131,6 +116,7 @@ public partial class MapEditorViewModel : EditorViewModel
             this.RaisePropertyChanged();
         }
     }
+
     public SKColor OriginColor
     {
         get => _origin.Tint;
@@ -142,6 +128,7 @@ public partial class MapEditorViewModel : EditorViewModel
     }
 
     private LayoutEntryWithImage _boundary;
+
     public short BoundaryX
     {
         get => _boundary.ScreenX;
@@ -151,6 +138,7 @@ public partial class MapEditorViewModel : EditorViewModel
             this.RaisePropertyChanged();
         }
     }
+
     public short BoundaryY
     {
         get => _boundary.ScreenY;
@@ -160,6 +148,7 @@ public partial class MapEditorViewModel : EditorViewModel
             this.RaisePropertyChanged();
         }
     }
+
     public short BoundaryWidth
     {
         get => _boundary.ScreenWidth;
@@ -169,6 +158,7 @@ public partial class MapEditorViewModel : EditorViewModel
             this.RaisePropertyChanged();
         }
     }
+
     public short BoundaryHeight
     {
         get => _boundary.ScreenHeight;
@@ -178,6 +168,7 @@ public partial class MapEditorViewModel : EditorViewModel
             this.RaisePropertyChanged();
         }
     }
+
     public SKColor BoundaryColor
     {
         get => _boundary.Tint;
@@ -206,11 +197,14 @@ public partial class MapEditorViewModel : EditorViewModel
                 map.Map.InteractableObjects[..^1].FirstOrDefault(io => io.ObjectId == i);
             if (matchingIo is not null)
             {
-                InteractableObjectsHiglightLayer.Add(new(Layout, i, matchingIo.ObjectName.GetSubstitutedString(window.OpenProject)));
+                InteractableObjectsHiglightLayer.Add(new(Layout, i,
+                    matchingIo.ObjectName.GetSubstitutedString(window.OpenProject)));
             }
 
-            if (map.Map.Settings.IntroCameraTruckingDefsStartIndex > 0 && i >= map.Map.Settings.IntroCameraTruckingDefsStartIndex
-                && i <= map.Map.Settings.IntroCameraTruckingDefsEndIndex)
+            if (map.Map.Settings.IntroCameraTruckingDefsStartIndex > 0 && i >= map.Map.Settings
+                                                                           .IntroCameraTruckingDefsStartIndex
+                                                                       && i <= map.Map.Settings
+                                                                           .IntroCameraTruckingDefsEndIndex)
             {
                 CameraTruckingDefinitions.Add(new(Layout, i));
                 continue;
@@ -218,7 +212,8 @@ public partial class MapEditorViewModel : EditorViewModel
 
             if (map.Map.Settings.ScrollingBgDefinitionLayoutIndex > 0)
             {
-                if (i >= map.Map.Settings.ScrollingBgLayoutStartIndex && i <= map.Map.Settings.ScrollingBgLayoutEndIndex)
+                if (i >= map.Map.Settings.ScrollingBgLayoutStartIndex &&
+                    i <= map.Map.Settings.ScrollingBgLayoutEndIndex)
                 {
                     ScrollingBg.Add(new(Layout, i));
                     continue;
@@ -239,21 +234,27 @@ public partial class MapEditorViewModel : EditorViewModel
                         _origin = new(Layout, i);
                         continue;
                     }
+
                     if (i == 1)
                     {
                         _boundary = new(Layout, i);
                         continue;
                     }
+
                     InfoLayer.Add(new(Layout, i) { Layer = map.Layout.LayoutEntries[i].RelativeShtxIndex });
                     break;
                 case 0:
                 case 1:
-                    if (map.Map.Settings.LayoutOcclusionLayerStartIndex > 0 && i >= map.Map.Settings.LayoutOcclusionLayerStartIndex && i <= map.Map.Settings.LayoutOcclusionLayerEndIndex)
+                    if (map.Map.Settings.LayoutOcclusionLayerStartIndex > 0 &&
+                        i >= map.Map.Settings.LayoutOcclusionLayerStartIndex &&
+                        i <= map.Map.Settings.LayoutOcclusionLayerEndIndex)
                     {
                         OcclusionLayer.Add(new(Layout, i) { Layer = map.Layout.LayoutEntries[i].RelativeShtxIndex });
                     }
-                    else if (map.Map.Settings.LayoutOcclusionLayerStartIndex > 0 && i > map.Map.Settings.LayoutOcclusionLayerStartIndex
-                             || map.Map.Settings.LayoutOcclusionLayerStartIndex == 0 && i > map.Map.Settings.LayoutBgLayerEndIndex)
+                    else if (map.Map.Settings.LayoutOcclusionLayerStartIndex > 0 &&
+                             i > map.Map.Settings.LayoutOcclusionLayerStartIndex
+                             || map.Map.Settings.LayoutOcclusionLayerStartIndex == 0 &&
+                             i > map.Map.Settings.LayoutBgLayerEndIndex)
                     {
                         BgJunkLayer.Add(new(Layout, i) { Layer = map.Layout.LayoutEntries[i].RelativeShtxIndex });
                     }
@@ -261,6 +262,7 @@ public partial class MapEditorViewModel : EditorViewModel
                     {
                         BgLayer.Add(new(Layout, i) { Layer = map.Layout.LayoutEntries[i].RelativeShtxIndex });
                     }
+
                     break;
                 case 2:
                     ObjectJunkLayer.Add(new(Layout, i) { Layer = map.Layout.LayoutEntries[i].RelativeShtxIndex });
@@ -290,9 +292,16 @@ public partial class MapEditorViewModel : EditorViewModel
                         {
                             scaleX = -1;
                         }
+                        else
+                        {
+                            scaleX = 1;
+                        }
+
                         break;
                 }
-                ScrollingBgTileSource.Add(new(ScrollingBg, ScrollingBgTileWidth, ScrollingBgTileHeight, scaleX, scaleY));
+
+                ScrollingBgTileSource.Add(new(ScrollingBg, ScrollingBgTileWidth, ScrollingBgTileHeight, scaleX,
+                    scaleY));
             }
 
             ScrollingBgHorizontalTileCount = tileX;
@@ -311,20 +320,26 @@ public partial class MapEditorViewModel : EditorViewModel
 
         if (map.Map.Settings.SlgMode)
         {
-            StartingPointX = (int)gridZero.X - map.Map.Settings.StartingPosition.x * 32 + map.Map.Settings.StartingPosition.y * 32;
-            StartingPointY = (int)gridZero.Y + map.Map.Settings.StartingPosition.x * 16 + map.Map.Settings.StartingPosition.y * 16 + 16;
+            StartingPointX = (int)gridZero.X - map.Map.Settings.StartingPosition.x * 32 +
+                             map.Map.Settings.StartingPosition.y * 32;
+            StartingPointY = (int)gridZero.Y + map.Map.Settings.StartingPosition.y * 16 +
+                             map.Map.Settings.StartingPosition.y * 16 + 16;
         }
         else
         {
-            StartingPointX = (int)gridZero.X - map.Map.Settings.StartingPosition.x * 16 + map.Map.Settings.StartingPosition.y * 16;
-            StartingPointY = (int)gridZero.Y + map.Map.Settings.StartingPosition.x * 8 + map.Map.Settings.StartingPosition.y * 8 + 8;
+            StartingPointX = (int)gridZero.X - map.Map.Settings.StartingPosition.x * 16 +
+                             map.Map.Settings.StartingPosition.y * 16;
+            StartingPointY = (int)gridZero.Y + map.Map.Settings.StartingPosition.x * 8 +
+                             map.Map.Settings.StartingPosition.y * 8 + 8;
         }
 
         InteractableObjects = new(map.Map.InteractableObjects[..^1].Select(io => new HighlightedSpace(io, gridZero)));
 
-        Unknown2s = new(map.Map.UnknownMapObject2s[..^1].Select(u => new HighlightedSpace(u, gridZero, map.Map.Settings.SlgMode)));
+        Unknown2s = new(map.Map.UnknownMapObject2s[..^1]
+            .Select(u => new HighlightedSpace(u, gridZero, map.Map.Settings.SlgMode)));
 
-        ObjectPositions = new(map.Map.ObjectMarkers[..^1].Select(o => new HighlightedSpace(o, gridZero, map.Map.Settings.SlgMode)));
+        ObjectPositions = new(map.Map.ObjectMarkers[..^1]
+            .Select(o => new HighlightedSpace(o, gridZero, map.Map.Settings.SlgMode)));
 
         ExportCommand = ReactiveCommand.CreateFromTask(Export);
     }
@@ -337,13 +352,20 @@ public partial class MapEditorViewModel : EditorViewModel
         if (!string.IsNullOrEmpty(exportPath))
         {
             await File.WriteAllTextAsync(exportPath, JsonSerializer.Serialize(_map.Map, Project.SERIALIZER_OPTIONS));
-            await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(exportPath), $"{Path.GetFileNameWithoutExtension(exportPath)}_lay.json"),
+            await File.WriteAllTextAsync(
+                Path.Combine(Path.GetDirectoryName(exportPath),
+                    $"{Path.GetFileNameWithoutExtension(exportPath)}_lay.json"),
                 JsonSerializer.Serialize(_map.Layout.LayoutEntries, Project.SERIALIZER_OPTIONS));
         }
     }
 }
 
-public partial class ScrollingBgWrapper(ObservableCollection<LayoutEntryWithImage> scrollingBg, int tileWidth, int tileHeight, int scaleX, int scaleY) : ReactiveObject
+public partial class ScrollingBgWrapper(
+    ObservableCollection<LayoutEntryWithImage> scrollingBg,
+    int tileWidth,
+    int tileHeight,
+    int scaleX,
+    int scaleY) : ReactiveObject
 {
     public ObservableCollection<LayoutEntryWithImage> ScrollingBg { get; set; } = scrollingBg;
     [Reactive] public partial int TileWidth { get; set; } = tileWidth;

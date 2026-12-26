@@ -44,8 +44,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
         }
     }
 
-    [Reactive]
-    public partial ScenarioCommandEditorViewModel CurrentCommandViewModel { get; set; }
+    [Reactive] public partial ScenarioCommandEditorViewModel CurrentCommandViewModel { get; set; }
 
     private readonly StackHistory _history;
 
@@ -60,7 +59,8 @@ public partial class ScenarioEditorViewModel : EditorViewModel
     public KeyGesture UndoGesture { get; }
     public KeyGesture RedoGesture { get; }
 
-    public ScenarioEditorViewModel(ScenarioItem scenario, MainWindowViewModel window, ILogger log) : base(scenario, window, log)
+    public ScenarioEditorViewModel(ScenarioItem scenario, MainWindowViewModel window, ILogger log) : base(scenario,
+        window, log)
     {
         _history = new();
 
@@ -81,14 +81,18 @@ public partial class ScenarioEditorViewModel : EditorViewModel
     private async void Add()
     {
         int selectedIndex = Math.Min(_scenario.Scenario.Commands.Count - 1, Commands.IndexOf(SelectedCommand));
-        ScenarioVerb? newVerb = await new AddScenarioCommandDialog { DataContext = new AddScenarioCommandDialogViewModel() }.ShowDialog<ScenarioVerb?>(Window.Window);
+        ScenarioVerb? newVerb =
+            await new AddScenarioCommandDialog { DataContext = new AddScenarioCommandDialogViewModel() }
+                .ShowDialog<ScenarioVerb?>(Window.Window);
         if (newVerb is not null)
         {
             int param = newVerb switch
             {
                 ScenarioVerb.NEW_GAME => 1,
-                ScenarioVerb.PUZZLE_PHASE => ((PuzzleItem)Window.OpenProject.Items.First(i => i.Type == ItemDescription.ItemType.Puzzle)).Puzzle.Index,
-                ScenarioVerb.LOAD_SCENE => ((ScriptItem)Window.OpenProject.Items.First(i => i.Type == ItemDescription.ItemType.Script)).Event.Index,
+                ScenarioVerb.PUZZLE_PHASE => ((PuzzleItem)Window.OpenProject.Items.First(i =>
+                    i.Type == ItemDescription.ItemType.Puzzle)).Puzzle.Index,
+                ScenarioVerb.LOAD_SCENE => ((ScriptItem)Window.OpenProject.Items.First(i =>
+                    i.Type == ItemDescription.ItemType.Script)).Event.Index,
                 _ => 0,
             };
             ScenarioCommand newCommand = new((ScenarioVerb)newVerb, param);
@@ -98,6 +102,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             {
                 SelectedCommand.CommandIndex = Commands.IndexOf(SelectedCommand);
             }
+
             Description.UnsavedChanges = true;
 
             _history.Snapshot(() =>
@@ -161,7 +166,8 @@ public partial class ScenarioEditorViewModel : EditorViewModel
 
     private async Task Clear()
     {
-        if (await Window.Window.ShowMessageBoxAsync(Strings.ScenarioEditorClearScenarioLabel, Strings.ScenarioEditorClearCommandsMessage,
+        if (await Window.Window.ShowMessageBoxAsync(Strings.ScenarioEditorClearScenarioLabel,
+                Strings.ScenarioEditorClearCommandsMessage,
                 ButtonEnum.YesNo, Icon.Warning, _log) == ButtonResult.Yes)
         {
             Commands.Clear();
@@ -171,6 +177,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             Description.UnsavedChanges = true;
         }
     }
+
     private void Up()
     {
         int selectedIndex = Commands.IndexOf(SelectedCommand);
@@ -195,6 +202,7 @@ public partial class ScenarioEditorViewModel : EditorViewModel
             _scenario.Scenario.Commands.Swap(selectedIndex, selectedIndex - 1);
         });
     }
+
     private void Down()
     {
         int selectedIndex = Commands.IndexOf(SelectedCommand);
@@ -232,9 +240,12 @@ public partial class ScenarioEditorViewModel : EditorViewModel
     {
         return command.Verb switch
         {
-            ScenarioVerb.LOAD_SCENE => new LoadSceneScenarioCommandEditorViewModel(command, Window.OpenProject, Window.EditorTabs, _history),
-            ScenarioVerb.PUZZLE_PHASE => new PuzzlePhaseScenarioCommandEditorViewModel(command, Window.OpenProject, Window.EditorTabs, _history),
-            ScenarioVerb.ROUTE_SELECT => new RouteSelectScenarioCommandEditorViewModel(command, Window.OpenProject, Window.EditorTabs, _history),
+            ScenarioVerb.LOAD_SCENE => new LoadSceneScenarioCommandEditorViewModel(command, Window.OpenProject,
+                Window.EditorTabs, _history),
+            ScenarioVerb.PUZZLE_PHASE => new PuzzlePhaseScenarioCommandEditorViewModel(command, Window.OpenProject,
+                Window.EditorTabs, _history),
+            ScenarioVerb.ROUTE_SELECT => new RouteSelectScenarioCommandEditorViewModel(command, Window.OpenProject,
+                Window.EditorTabs, _history),
             _ => new(command, Window.EditorTabs, _history),
         };
     }

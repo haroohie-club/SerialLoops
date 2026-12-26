@@ -100,7 +100,8 @@ public class ScenarioEditorTests
         string testId = Guid.NewGuid().ToString();
         ConfigUser configUser = new() { UserDirectory = Path.Combine(Path.GetTempPath(), testId) };
         ConfigFactoryMock configFactory = new($"{testId}.json", configUser);
-        _mainWindowViewModel.Window = new() { ConfigurationFactory = configFactory, DataContext = _mainWindowViewModel };
+        _mainWindowViewModel.Window =
+            new() { ConfigurationFactory = configFactory, DataContext = _mainWindowViewModel };
         _mainWindowViewModel.Window.Show();
 
         _project.ConfigUser = _mainWindowViewModel.CurrentConfig;
@@ -201,6 +202,7 @@ public class ScenarioEditorTests
             Assert.That(_scenario.Scenario.Commands[index].Parameter, Is.EqualTo(newParameter));
             Assert.That(_scenario.UnsavedChanges, Is.True);
         }
+
         AssertCommandsMatchScenario(editorVm);
 
         editorVm.UndoCommand.Execute(null);
@@ -266,6 +268,7 @@ public class ScenarioEditorTests
             Assert.That(_scenario.Scenario.Commands[6].Verb, Is.EqualTo(verb));
             Assert.That(_scenario.UnsavedChanges, Is.True);
         }
+
         AssertCommandsMatchScenario(editorVm);
 
         editorVm.UndoCommand.Execute(null);
@@ -294,6 +297,7 @@ public class ScenarioEditorTests
             Assert.That(_scenario.Scenario.Commands, Is.EqualTo(expectedCommands));
             Assert.That(_scenario.UnsavedChanges, Is.True);
         }
+
         AssertCommandsMatchScenario(editorVm);
 
         editorVm.UndoCommand.Execute(null);
@@ -326,6 +330,7 @@ public class ScenarioEditorTests
             Assert.That(editor.CommandsBox.SelectedIndex, Is.EqualTo(expectedIndex));
             Assert.That(_scenario.UnsavedChanges, Is.EqualTo(index != expectedIndex));
         }
+
         AssertCommandsMatchScenario(editorVm);
 
         editorVm.UndoCommand.Execute(null);
@@ -390,6 +395,7 @@ public class ScenarioEditorTests
                 ChangeParameter(editorVm.CurrentCommandViewModel);
                 break;
         }
+
         AssertCommandsMatchScenario(editorVm);
         window.Close();
 
