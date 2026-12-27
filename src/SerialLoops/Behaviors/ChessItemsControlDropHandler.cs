@@ -12,11 +12,6 @@ public class ChessItemsControlDropHandler : DropHandlerBase
 {
     private bool ValidateChess(ItemsControl itemsControl, DragEventArgs e, ChessPieceOnBoard sourceContext, ChessPuzzleEditorViewModel targetContext, bool bExecute)
     {
-        if (itemsControl.GetVisualAt(e.GetPosition(itemsControl)) is not Control { DataContext: ChessPieceOnBoard targetItem })
-        {
-            return false;
-        }
-
         if (sourceContext.Piece == ChessFile.ChessPiece.Empty)
         {
             return false;
@@ -24,15 +19,19 @@ public class ChessItemsControlDropHandler : DropHandlerBase
 
         ObservableCollection<ChessPieceOnBoard> pieces = targetContext.Pieces;
         int sourceIndex = pieces.IndexOf(sourceContext);
-        int targetIndex = pieces.IndexOf(targetItem);
+        int targetIndex;
+        if (itemsControl.GetVisualAt(e.GetPosition(itemsControl)) is Control { DataContext: ChessPieceOnBoard targetItem })
+        {
+            targetIndex = pieces.IndexOf(targetItem);
+        }
+        else
+        {
+            targetIndex = -1;
+        }
 
         if (sourceIndex < 0)
         {
             return false;
-        }
-        if (targetIndex < 0)
-        {
-            targetIndex = -1;
         }
 
         switch (e.DragEffects)

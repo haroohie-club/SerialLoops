@@ -268,6 +268,112 @@ public class ChessPuzzleEditorTests
     }
 
     [AvaloniaTest]
+    [TestCase(22, -1)]
+    [TestCase(22, 64)]
+    [TestCase(7, -1)]
+    public void ChessPuzzleEditor_PiecesCanBeRemoved(int currentIndex, int newIndex)
+    {
+        ChessPuzzleItem chessPuzzle = GetChessPuzzleItem("CHS002", 0x00B);
+        ChessFile.ChessPiece[] initialChessboard = [.. chessPuzzle.ChessPuzzle.Chessboard];
+        ChessFile.ChessPiece[] expectedChessboard = [.. initialChessboard];
+        expectedChessboard[currentIndex] = ChessFile.ChessPiece.Empty;
+        ChessPuzzleEditorViewModel editorVm = new(chessPuzzle, _mainWindowViewModel, _log);
+
+        editorVm.MovePiece(currentIndex, newIndex);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(expectedChessboard));
+            Assert.That(editorVm.Pieces.Select(p => p.Piece), Is.EqualTo(expectedChessboard));
+            Assert.That(chessPuzzle.UnsavedChanges, Is.True);
+        }
+
+        editorVm.UndoCommand.Execute(null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(initialChessboard));
+            Assert.That(editorVm.Pieces.Select(p => p.Piece), Is.EqualTo(initialChessboard));
+        }
+        editorVm.RedoCommand.Execute(null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(expectedChessboard));
+            Assert.That(editorVm.Pieces.Select(p => p.Piece), Is.EqualTo(expectedChessboard));
+        }
+    }
+
+    [AvaloniaTest]
+    public void ChessPuzzleEditor_MovedPiecesCanBeRemoved()
+    {
+        ChessPuzzleItem chessPuzzle = GetChessPuzzleItem("CHS002", 0x00B);
+        ChessFile.ChessPiece[] initialChessboard = [.. chessPuzzle.ChessPuzzle.Chessboard];
+        ChessPuzzleEditorViewModel editorVm = new(chessPuzzle, _mainWindowViewModel, _log);
+
+        editorVm.MovePiece(22, 11);
+        ChessFile.ChessPiece[] movedChessboard = [.. chessPuzzle.ChessPuzzle.Chessboard];
+        editorVm.MovePiece(11, -1);
+        ChessFile.ChessPiece[] finalChessboard = [.. chessPuzzle.ChessPuzzle.Chessboard];
+        Assert.That(finalChessboard, Does.Not.Contain(ChessFile.ChessPiece.WhiteQueen));
+
+        editorVm.UndoCommand.Execute(null);
+        Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(movedChessboard));
+        editorVm.UndoCommand.Execute(null);
+        Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(initialChessboard));
+        editorVm.RedoCommand.Execute(null);
+        Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(movedChessboard));
+        editorVm.RedoCommand.Execute(null);
+        Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(finalChessboard));
+    }
+
+    [AvaloniaTest]
+    public void ChessPuzzleEditor_EmptySpacesCannotBeRemoved()
+    {
+        ChessPuzzleItem chessPuzzle = GetChessPuzzleItem("CHS002", 0x00B);
+        ChessFile.ChessPiece[] initialChessboard = [.. chessPuzzle.ChessPuzzle.Chessboard];
+        ChessPuzzleEditorViewModel editorVm = new(chessPuzzle, _mainWindowViewModel, _log);
+
+        editorVm.MovePiece(30, -1);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(initialChessboard));
+            Assert.That(chessPuzzle.UnsavedChanges, Is.False);
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase(22, 200, 80)]
+    [TestCase(54, 80, 185)]
+    public void ChessPuzzleEditor_PiecesCanBeDraggedOffBoard(int pieceIndex, int x, int y)
+    {
+        ChessPuzzleItem chessPuzzle = GetChessPuzzleItem("CHS002", 0x00B);
+        ChessFile.ChessPiece[] expectedChessboard = [.. chessPuzzle.ChessPuzzle.Chessboard];
+        expectedChessboard[pieceIndex] = ChessFile.ChessPiece.Empty;
+        ChessPuzzleEditorViewModel editorVm = new(chessPuzzle, _mainWindowViewModel, _log);
+
+        ChessPuzzleEditorView editor = new() { DataContext = editorVm };
+        Window window = new() { Content = editor };
+        window.Show();
+
+        int currentFrame = 0;
+        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"),
+            TestContext.CurrentContext.Test.Name, ref currentFrame);
+        Point start = GetPiecePosition(editor, window, pieceIndex);
+        Point end = editor.FindDescendantOfType<ItemsControl>()!.TranslatePoint(new(x, y), window)!.Value;
+        window.MouseMove(start);
+        window.MouseDown(start, MouseButton.Left);
+        window.MouseMove(start + (end - start) / 2, RawInputModifiers.LeftMouseButton);
+        window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+        window.MouseUp(end, MouseButton.Left);
+        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"),
+            TestContext.CurrentContext.Test.Name, ref currentFrame);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(chessPuzzle.ChessPuzzle.Chessboard, Is.EqualTo(expectedChessboard));
+            Assert.That(editorVm.Pieces.Select(p => p.Piece), Is.EqualTo(expectedChessboard));
+            Assert.That(chessPuzzle.UnsavedChanges, Is.True);
+        }
+    }
+
+    [AvaloniaTest]
     [TestCase(22, true)]
     [TestCase(30, false)]
     public void ChessPuzzleEditor_PiecesAreHighlightedOnHover(int pieceIndex, bool isHighlighted)
