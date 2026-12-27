@@ -1231,6 +1231,17 @@ public partial class MainWindowViewModel : ViewModelBase
                     IO.WriteStringFile(Path.Combine("assets", "data", $"{chessPuzzleItem.ChessPuzzle.Index:X3}.s"),
                         chessPuzzleItem.ChessPuzzle.GetSource([]), OpenProject, Log);
                     break;
+                case ItemDescription.ItemType.Chibi:
+                    ChibiItem chibiItem = (ChibiItem)item;
+                    foreach (string chibiEntry in chibiItem.ChibiEntryModifications.Keys)
+                    {
+                        if (chibiItem.ChibiEntryModifications[chibiEntry])
+                        {
+                            chibiItem.ChibiEntries.FirstOrDefault(c => c.Name == chibiEntry).Chibi
+                                ?.Write(OpenProject, Log);
+                        }
+                    }
+                    break;
                 case ItemDescription.ItemType.Group_Selection:
                     GroupSelectionItem groupSelectionItem = (GroupSelectionItem)item;
                     OpenProject.Scenario.Selects[groupSelectionItem.Index] = groupSelectionItem.Selection;

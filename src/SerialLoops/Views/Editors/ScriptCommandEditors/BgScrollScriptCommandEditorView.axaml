@@ -28,7 +28,7 @@
                  ToolTip.Tip=""/>
         </StackPanel>
         <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding ScrollSpeed}" Minimum="1" Maximum="6"
-                       FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                       FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
     </Grid>
 </UserControl>
 

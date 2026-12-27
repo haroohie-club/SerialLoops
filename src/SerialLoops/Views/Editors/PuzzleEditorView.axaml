@@ -54,15 +54,15 @@
 
                     <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorBaseTimeLabel}"/>
                     <NumericUpDown Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="999"
-                                   Value="{Binding BaseTime}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   Value="{Binding BaseTime}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
                     <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorNumSingularities}"/>
                     <NumericUpDown Grid.Row="2" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="99"
-                                   Value="{Binding NumSingularities}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   Value="{Binding NumSingularities}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
                     <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorUnknown04}"/>
-                    <NumericUpDown Grid.Row="3" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="999"
-                                   Value="{Binding Unknown04}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                    <NumericUpDown Grid.Row="3" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="9999"
+                                   Value="{Binding Unknown04}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
                     <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorContinueOnFailureLabel}"/>
                     <CheckBox Grid.Row="4" Grid.Column="1" Margin="10,0,0,0" IsChecked="{Binding ContinueOnFailure}"/>
@@ -81,19 +81,19 @@
 
                     <TextBlock Grid.Row="9" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorTopicSet}"/>
                     <NumericUpDown Grid.Row="9" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="20"
-                                   Value="{Binding TopicSet}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   Value="{Binding TopicSet}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
                     <TextBlock Grid.Row="10" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorUnknown15}"/>
                     <NumericUpDown Grid.Row="10" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="65535"
-                                   Value="{Binding Unknown15}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   Value="{Binding Unknown15}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
                     <TextBlock Grid.Row="11" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorUnknown16}"/>
                     <NumericUpDown Grid.Row="11" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="65535"
-                                   Value="{Binding Unknown16}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   Value="{Binding Unknown16}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
                     <TextBlock Grid.Row="12" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.PuzzleEditorUnknown17}"/>
                     <NumericUpDown Grid.Row="12" Grid.Column="1" Margin="10,0,0,0" Minimum="0" Maximum="65535"
-                                   Value="{Binding Unknown17}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                   Value="{Binding Unknown17}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                 </Grid>
             </HeaderedContentControl>
         </Grid>

@@ -44,7 +44,8 @@
         <ItemsControl Grid.Column="0" Grid.Row="0" ItemsSource="{Binding Pieces}" Classes="ItemsDragAndDrop">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <Canvas Width="{Binding EmptyChessboard.Width}" Height="{Binding EmptyChessboard.Height}"/>
+                    <Canvas Width="{Binding EmptyChessboard.Width}" Height="{Binding EmptyChessboard.Height}"
+                            Background="Transparent"/>
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.DataTemplates>
@@ -65,7 +66,7 @@
         <Grid Grid.Column="1" Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
             <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.ChessPuzzleEditorNumMoves}"/>
             <NumericUpDown Grid.Column="1" Grid.Row="0" Margin="10,0,0,0" Value="{Binding NumMoves}"
-                           Minimum="0" Maximum="{Binding NumMovesLimit}" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                           Minimum="0" Maximum="{Binding NumMovesLimit}" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
             <StackPanel Grid.Column="2" Grid.Row="0" Orientation="Horizontal" Spacing="3" Margin="5 0 0 0">
                 <CheckBox VerticalAlignment="Center" Content="{x:Static assets:Strings.ChessPuzzleEditorRemoveMoveLimitText}"
                           IsChecked="{Binding RemoveMovesLimit}"/>
@@ -75,11 +76,11 @@
 
             <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="{x:Static assets:Strings.ChessPuzzleEditorTimeLimitLabel}"/>
             <NumericUpDown Grid.Column="1" Grid.Row="1" Margin="10,0,0,0" Value="{Binding TimeLimit}"
-                           Minimum="0" Maximum="999" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                           Minimum="0" Maximum="999" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
 
             <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="{x:Static assets:Strings.Unknown}"/>
             <NumericUpDown Grid.Column="1" Grid.Row="2" Margin="10,0,0,0" Value="{Binding Unknown08}"
-                           Minimum="0" Maximum="10000" FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                           Minimum="0" Maximum="10000" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
         </Grid>
     </Grid>
 </UserControl>

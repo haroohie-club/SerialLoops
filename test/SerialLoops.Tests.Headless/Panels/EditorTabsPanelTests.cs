@@ -2,10 +2,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
-using Avalonia.Input;
 using Avalonia.VisualTree;
 using HaruhiChokuretsuLib.Archive;
 using HaruhiChokuretsuLib.Archive.Data;
@@ -19,7 +16,6 @@ using SerialLoops.ViewModels;
 using SerialLoops.ViewModels.Editors;
 using SerialLoops.Views;
 using SerialLoops.Views.Panels;
-using Tabalonia.Controls;
 
 namespace SerialLoops.Tests.Headless.Panels;
 

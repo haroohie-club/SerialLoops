@@ -15,6 +15,7 @@ public class PuzzlePhaseScenarioCommandEditorViewModel : ScenarioCommandEditorVi
     public ObservableCollection<PuzzleItem> Puzzles { get; set; }
 
     private PuzzleItem _puzzle;
+
     public PuzzleItem Puzzle
     {
         get => _puzzle;
@@ -23,12 +24,16 @@ public class PuzzlePhaseScenarioCommandEditorViewModel : ScenarioCommandEditorVi
             this.RaiseAndSetIfChanged(ref _puzzle, value);
             _parameter = _puzzle.Puzzle.Index;
             SelectedScenarioCommand.Parameter = _puzzle.DisplayName;
-            SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter = _parameter;
+            SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter =
+                _parameter;
+            SelectedScenarioCommand.Scenario.ScenarioCommands[SelectedScenarioCommand.CommandIndex] =
+                (SelectedScenarioCommand.Verb, SelectedScenarioCommand.Parameter);
             SelectedScenarioCommand.Scenario.UnsavedChanges = true;
         }
     }
 
-    public PuzzlePhaseScenarioCommandEditorViewModel(PrettyScenarioCommand command, Project project, EditorTabsPanelViewModel tabs, StackHistory history) : base(command, tabs, history)
+    public PuzzlePhaseScenarioCommandEditorViewModel(PrettyScenarioCommand command, Project project,
+        EditorTabsPanelViewModel tabs, StackHistory history) : base(command, tabs, history)
     {
         Puzzles = new(project.Items.Where(i => i.Type == ItemDescription.ItemType.Puzzle).Cast<PuzzleItem>());
         _puzzle = Puzzles.FirstOrDefault(s => s.DisplayName == command.Parameter);

@@ -2,7 +2,6 @@
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using ReactiveUI;
 using ReactiveUI.Binding;
 using SerialLoops.Lib.Script;
 using SerialLoops.ViewModels.Editors;

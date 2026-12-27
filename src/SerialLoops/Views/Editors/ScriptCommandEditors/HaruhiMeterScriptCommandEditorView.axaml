@@ -14,7 +14,7 @@
         <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Static assets:Strings.AddAmountLabel}"
                    IsVisible="{Binding IsAdd}"/>
         <NumericUpDown Grid.Column="2" Margin="10,0,0,0"  Value="{Binding AddAmount}"
-                       Minimum="-9" Maximum="9" FormatString="N0" Increment="1" ParsingNumberStyle="Integer">
+                       Minimum="-9" Maximum="9" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer">
             <NumericUpDown.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="!NoShow"/>
@@ -23,7 +23,7 @@
             </NumericUpDown.IsVisible>
         </NumericUpDown>
         <NumericUpDown Grid.Column="2" Margin="10,0,0,0" Value="{Binding AddNoShowAmount}"
-                       Minimum="-9" Maximum="9" FormatString="N0" Increment="1" ParsingNumberStyle="Integer">
+                       Minimum="-9" Maximum="9" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer">
             <NumericUpDown.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="NoShow"/>
@@ -41,7 +41,7 @@
             </TextBlock.IsVisible>
         </TextBlock>
         <NumericUpDown Grid.Column="2" Margin="10,0,0,0" Value="{Binding SetAmount}"
-                       Minimum="0" Maximum="9" FormatString="N0" Increment="1" ParsingNumberStyle="Integer">
+                       Minimum="0" Maximum="9" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer">
             <NumericUpDown.IsVisible>
                 <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="!NoShow"/>

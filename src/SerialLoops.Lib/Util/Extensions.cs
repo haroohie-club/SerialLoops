@@ -71,6 +71,8 @@ public static partial class Extensions
 
     public static string GetSubstitutedString(this string line, Project project)
     {
+        line = line.Replace("\r\n", "\n");
+
         if (project.LangCode != "ja")
         {
             // we replace " in the base library, but we don't want to do that here since we'll rely on rich-text editing instead
@@ -85,11 +87,15 @@ public static partial class Extensions
 
     public static string GetOriginalString(this string line, Project project)
     {
+        line = line.Replace("\r\n", "\n");
+
         if (project.LangCode != "ja")
         {
             string originalString = string.Join("",
                 line.Select(c =>
-                    project.FontReplacement.ContainsKey(c) ? project.FontReplacement[c].OriginalCharacter : c));
+                    project.FontReplacement.TryGetValue(c, out FontReplacement replacement)
+                        ? replacement.OriginalCharacter
+                        : c));
             foreach (Match match in Regex.Matches(originalString, @"\$(\d{1,2})").Cast<Match>())
             {
                 originalString = originalString.Replace(match.Value, match.Value.GetSubstitutedString(project));
@@ -285,6 +291,7 @@ public static partial class Extensions
                 if (commands[i].Verb == CommandVerb.BG_DISP || commands[i].Verb == CommandVerb.BG_DISP2 || (commands[i].Verb == CommandVerb.BG_FADE && ((BgScriptParameter)commands[i].Parameters[0]).Background is not null))
                 {
                     quickSave.BgIndex = (short)((BgScriptParameter)commands[i].Parameters[0]).Background.Id;
+                    break;
                 }
             }
             quickSave.CgIndex = (short)scriptPreview.Background.Id;

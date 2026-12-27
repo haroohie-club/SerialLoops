@@ -292,6 +292,7 @@ public class ChessPuzzleItem : Item
             case ChessFile.ChessPiece.BlackPawnD:
             case ChessFile.ChessPiece.BlackPawnE:
             case ChessFile.ChessPiece.BlackPawnF:
+            case ChessFile.ChessPiece.BlackPawnG:
             case ChessFile.ChessPiece.BlackPawnH:
                 if (rank == 1)
                 {

@@ -3372,4 +3372,16 @@ item in the dropdown!</value>
   <data name="ProcessVerbExtracting" xml:space="preserve">
     <value>Extracting:</value>
   </data>
+  <data name="AdxEncodingStandard" xml:space="preserve">
+    <value>Standard ADX</value>
+  </data>
+  <data name="AdxEncodingAhx10" xml:space="preserve">
+    <value>AHX 10</value>
+  </data>
+  <data name="AdxEncodingAhx11" xml:space="preserve">
+    <value>AHX 11</value>
+  </data>
+  <data name="AdxEncodingUnsupported" xml:space="preserve">
+    <value>Unsupported</value>
+  </data>
 </root>

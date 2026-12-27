@@ -19,8 +19,8 @@ namespace SerialLoops.ViewModels.Editors;
 
 public class LayoutEditorViewModel : EditorViewModel
 {
-    private LayoutItem _layout;
-    private MainWindowViewModel _mainWindow;
+    private readonly LayoutItem _layout;
+    private readonly MainWindowViewModel _mainWindow;
     public ObservableCollection<LayoutEntryWithImage> LayoutEntries { get; }
 
     private LayoutEntryWithImage _selectedLayoutEntry;
@@ -41,7 +41,7 @@ public class LayoutEditorViewModel : EditorViewModel
         }
     }
 
-    private StackHistory _history;
+    private readonly StackHistory _history;
 
     public ICommand ExportLayoutCommand { get; }
     public ICommand ExportSourceCommand { get; }

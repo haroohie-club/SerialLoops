@@ -95,15 +95,16 @@ public class ItemEditorTests
         window.Show();
 
         int currentFrame = 0;
-        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
+        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"),
+            TestContext.CurrentContext.Test.Name, ref currentFrame);
         Image itemImage = editor.FindDescendantOfType<Image>();
         Assert.That(itemImage, Is.Not.Null);
         Assert.That(itemImage.Source, Is.Not.Null);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(itemImage.Source.Size.Width, Is.EqualTo(item.ItemGraphic.Width));
             Assert.That(itemImage.Source.Size.Height, Is.EqualTo(item.ItemGraphic.Height));
-        });
+        }
     }
 
     [AvaloniaTest]
@@ -135,13 +136,15 @@ public class ItemEditorTests
     [TestCase("colorful.jpg", "ITM01DNX", 1, 0x4F0, 10)]
     [TestCase("too-colorful.jpg", "ITM01DNX", 1, 0x4F0, 25)]
     [TestCase("pattern.png", "ITM11DNX", 11, 0x4FA, 10)]
-    public void ItemEditor_ReplacementIsAccurate(string replacementImage, string name, int itemIndex, short grpIndex, int threshold)
+    public void ItemEditor_ReplacementIsAccurate(string replacementImage, string name, int itemIndex, short grpIndex,
+        int threshold)
     {
         ItemItem item = new(name, itemIndex, grpIndex, _project);
         ItemEditorViewModel editorVm = new(item, _mainWindowViewModel, _log);
 
         using FileStream fs = File.OpenRead(Path.Combine(_uiVals.AssetsDirectory, replacementImage));
-        SKBitmap replacement = SKBitmap.Decode(fs).Resize(new SKSizeI(editorVm.ItemBitmap.Width, editorVm.ItemBitmap.Height), SKSamplingOptions.Default);
+        SKBitmap replacement = SKBitmap.Decode(fs)
+            .Resize(new SKSizeI(editorVm.ItemBitmap.Width, editorVm.ItemBitmap.Height), SKSamplingOptions.Default);
         using MemoryStream initialItem = new();
         replacement.Encode(initialItem, SKEncodedImageFormat.Png, GraphicsFile.PNG_QUALITY);
         initialItem.Seek(0, SeekOrigin.Begin);
@@ -154,7 +157,8 @@ public class ItemEditorTests
         Image<Rgb24> maskImage = new(new(), editorVm.ItemBitmap.Width, editorVm.ItemBitmap.Height);
         ICompareResult diff = ImageSharpCompare.CalcDiff(finalItem, initialItem, maskImage);
         maskImage.Save($"{name}_{replacementImage}_diff.png", new PngEncoder());
-        TestContext.AddTestAttachment($"{name}_{replacementImage}_diff.png", "Diff mask of original and replaced images");
+        TestContext.AddTestAttachment($"{name}_{replacementImage}_diff.png",
+            "Diff mask of original and replaced images");
         _log.Log($"Mean error: {diff.MeanError}");
         Assert.That(diff.MeanError, Is.LessThan(threshold));
     }
@@ -167,7 +171,8 @@ public class ItemEditorTests
         ItemItem item = new(name, itemIndex, grpIndex, _project);
 
         using FileStream fs = File.OpenRead(Path.Combine(_uiVals.AssetsDirectory, "colorful.jpg"));
-        SKBitmap replacement = SKBitmap.Decode(fs).Resize(new SKSizeI(item.ItemGraphic.Width, item.ItemGraphic.Height), SKSamplingOptions.Default);
+        SKBitmap replacement = SKBitmap.Decode(fs).Resize(new SKSizeI(item.ItemGraphic.Width, item.ItemGraphic.Height),
+            SKSamplingOptions.Default);
         item.SetImage(replacement, new TestProgressTracker(), _log, _project.Localize);
         item.Write(_project, _log);
 

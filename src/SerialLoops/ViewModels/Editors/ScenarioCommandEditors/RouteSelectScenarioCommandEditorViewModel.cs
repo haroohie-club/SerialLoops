@@ -14,7 +14,8 @@ public class RouteSelectScenarioCommandEditorViewModel : ScenarioCommandEditorVi
 {
     public ObservableCollection<GroupSelectionItem> GroupSelections { get; set; }
 
-    public GroupSelectionItem _groupSelection;
+    private GroupSelectionItem _groupSelection;
+
     public GroupSelectionItem GroupSelection
     {
         get => _groupSelection;
@@ -23,14 +24,19 @@ public class RouteSelectScenarioCommandEditorViewModel : ScenarioCommandEditorVi
             this.RaiseAndSetIfChanged(ref _groupSelection, value);
             _parameter = GroupSelections.IndexOf(_groupSelection);
             SelectedScenarioCommand.Parameter = _groupSelection.DisplayName;
-            SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter = _parameter;
+            SelectedScenarioCommand.Scenario.Scenario.Commands[SelectedScenarioCommand.CommandIndex].Parameter =
+                _parameter;
+            SelectedScenarioCommand.Scenario.ScenarioCommands[SelectedScenarioCommand.CommandIndex] =
+                (SelectedScenarioCommand.Verb, SelectedScenarioCommand.Parameter);
             SelectedScenarioCommand.Scenario.UnsavedChanges = true;
         }
     }
 
-    public RouteSelectScenarioCommandEditorViewModel(PrettyScenarioCommand command, Project project, EditorTabsPanelViewModel tabs, StackHistory history) : base(command, tabs, history)
+    public RouteSelectScenarioCommandEditorViewModel(PrettyScenarioCommand command, Project project,
+        EditorTabsPanelViewModel tabs, StackHistory history) : base(command, tabs, history)
     {
-        GroupSelections = new(project.Items.Where(i => i.Type == ItemDescription.ItemType.Group_Selection).Cast<GroupSelectionItem>());
+        GroupSelections = new(project.Items.Where(i => i.Type == ItemDescription.ItemType.Group_Selection)
+            .Cast<GroupSelectionItem>());
         _groupSelection = GroupSelections.FirstOrDefault(g => g.DisplayName == command.Parameter);
         _parameter = GroupSelections.IndexOf(_groupSelection);
 

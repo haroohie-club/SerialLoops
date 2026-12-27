@@ -353,7 +353,7 @@ public partial class SaveSlotEditorDialogViewModel : ViewModelBase
             }
         }
 
-        if (IsQuickSave)
+        if (IsQuickSave && SelectedScriptItem is not null)
         {
             _quickSave.CurrentScript = SelectedScriptItem.Event.Index;
             _quickSave.CurrentScriptBlock = SelectedScriptItem.Event.ScriptSections.IndexOf(SelectedScriptSection);
@@ -374,12 +374,14 @@ public partial class SaveSlotEditorDialogViewModel : ViewModelBase
                     if (commands[i].Verb == EventFile.CommandVerb.BG_DISP || commands[i].Verb == EventFile.CommandVerb.BG_DISP2 || (commands[i].Verb == EventFile.CommandVerb.BG_FADE && (((BgScriptParameter)commands[i].Parameters[0]).Background is not null)))
                     {
                         _quickSave.BgIndex = (short)((BgScriptParameter)commands[i].Parameters[0]).Background.Id;
+                        break;
                     }
                 }
                 _quickSave.CgIndex = (short)_scriptPreview.Background.Id;
             }
             _quickSave.BgPalEffect = (short)_scriptPreview.PalEffect;
             _quickSave.EpisodeHeader = _scriptPreview.EpisodeHeader;
+            _quickSave.TopScreenChibis = 0;
             for (int i = 1; i <= 5; i++)
             {
                 if (_scriptPreview.TopScreenChibis.Any(c => c.Chibi.TopScreenIndex == i))
@@ -387,12 +389,12 @@ public partial class SaveSlotEditorDialogViewModel : ViewModelBase
                     _quickSave.TopScreenChibis |= (CharacterMask)(1 << i);
                 }
             }
-            _quickSave.FirstCharacterSprite = _scriptPreview.Sprites.ElementAtOrDefault(0).Sprite?.Index ?? 0;
-            _quickSave.SecondCharacterSprite = _scriptPreview.Sprites.ElementAtOrDefault(1).Sprite?.Index ?? 0;
-            _quickSave.ThirdCharacterSprite = _scriptPreview.Sprites.ElementAtOrDefault(2).Sprite?.Index ?? 0;
-            _quickSave.Sprite1XOffset = (short)(_scriptPreview.Sprites.ElementAtOrDefault(0).Positioning?.X ?? 0);
-            _quickSave.Sprite2XOffset = (short)(_scriptPreview.Sprites.ElementAtOrDefault(1).Positioning?.X ?? 0);
-            _quickSave.Sprite3XOffset = (short)(_scriptPreview.Sprites.ElementAtOrDefault(2).Positioning?.X ?? 0);
+            _quickSave.FirstCharacterSprite = _scriptPreview.Sprites.ElementAtOrDefault(0)?.Sprite?.Index ?? 0;
+            _quickSave.SecondCharacterSprite = _scriptPreview.Sprites.ElementAtOrDefault(1)?.Sprite?.Index ?? 0;
+            _quickSave.ThirdCharacterSprite = _scriptPreview.Sprites.ElementAtOrDefault(2)?.Sprite?.Index ?? 0;
+            _quickSave.Sprite1XOffset = (short)(_scriptPreview.Sprites.ElementAtOrDefault(0)?.Positioning?.X ?? 0);
+            _quickSave.Sprite2XOffset = (short)(_scriptPreview.Sprites.ElementAtOrDefault(1)?.Positioning?.X ?? 0);
+            _quickSave.Sprite3XOffset = (short)(_scriptPreview.Sprites.ElementAtOrDefault(2)?.Positioning?.X ?? 0);
             _quickSave.ApplyScriptPreview(_scriptPreview, SelectedScriptItem, ScriptCommandIndex, _project, _log);
         }
 
@@ -406,7 +408,7 @@ public partial class SaveSlotEditorDialogViewModel : ViewModelBase
             FlagFilter = "";
         }
         _filteredFlags = [.. HideUnsetFlags
-            ? _flags.Where(f => f.IsSet && f.Description.Contains(FlagFilter, StringComparison.OrdinalIgnoreCase))
+            ? _flags.Where(f => f.IsSet && f.Description.Contains(FlagFilter.Trim(), StringComparison.OrdinalIgnoreCase))
             : _flags.Where(f => f.Description.Contains(FlagFilter.Trim(), StringComparison.OrdinalIgnoreCase))];
         NumPages = _filteredFlags.Length / 12 + (_filteredFlags.Length % 12 == 0 ? 0 : 1);
         FlagPage = 1;

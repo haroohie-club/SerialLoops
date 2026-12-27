@@ -37,34 +37,34 @@
                                         Orientation="Horizontal" Spacing="3">
                                 <TextBlock Text="{x:Static assets:Strings.SaveEditorNumSavesLabel}" />
                                 <NumericUpDown Value="{Binding NumSaves}" Minimum="0"
-                                               FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                               FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                             </StackPanel>
 
-                            <HeaderedContentControl Grid.Row="1" Grid.Column="0" Header="{x:Static assets:Strings.SaveEditorDialogueVolumeConfigLabel}" Margin="10"
+                            <HeaderedContentControl Grid.Row="1" Grid.Column="0" Header="{x:Static assets:Strings.SaveEditorVolumeConfigHeader}" Margin="10"
                                            HorizontalAlignment="Center" HorizontalContentAlignment="Center">
                                 <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
                                     <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorQuicksaveMusic}" />
                                     <NumericUpDown Grid.Column="1" Grid.Row="0" Margin="10,0,0,0"
                                                    Value="{Binding BgmVolume}" Minimum="0"
-                                                   Maximum="100" FormatString="N0" Increment="1"
+                                                   Maximum="100" FormatString="{}{0:0.}" Increment="1"
                                                    ParsingNumberStyle="Integer" />
 
                                     <TextBlock Grid.Column="0" Grid.Row="1" VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorSoundEffectsLabel}" />
                                     <NumericUpDown Grid.Column="1" Grid.Row="1" Margin="10,0,0,0"
                                                    Value="{Binding SfxVolume}" Minimum="0"
-                                                   Maximum="100" FormatString="N0" Increment="1"
+                                                   Maximum="100" FormatString="{}{0:0.}" Increment="1"
                                                    ParsingNumberStyle="Integer" />
 
                                     <TextBlock Grid.Column="0" Grid.Row="2" VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorDialogueVolumeConfigLabel}" />
                                     <NumericUpDown Grid.Column="1" Grid.Row="2" Margin="10,0,0,0"
                                                    Value="{Binding WordsVolume}" Minimum="0"
-                                                   Maximum="100" FormatString="N0" Increment="1"
+                                                   Maximum="100" FormatString="{}{0:0.}" Increment="1"
                                                    ParsingNumberStyle="Integer" />
 
                                     <TextBlock Grid.Column="0" Grid.Row="3" VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorVoicesLabel}" />
                                     <NumericUpDown Grid.Column="1" Grid.Row="3" Margin="10,0,0,0"
                                                    Value="{Binding VoiceVolume}" Minimum="0"
-                                                   Maximum="100" FormatString="N0" Increment="1"
+                                                   Maximum="100" FormatString="{}{0:0.}" Increment="1"
                                                    ParsingNumberStyle="Integer" />
                                 </Grid>
                             </HeaderedContentControl>
@@ -167,22 +167,22 @@
                                                     <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="5">
                                                         <TextBlock VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorCharacterPowerLevel}"/>
                                                         <NumericUpDown Value="{Binding Level}" Minimum="1"
-                                                                       Maximum="5" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                                       Maximum="5" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="5">
                                                         <TextBlock VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorRemainingPowerUses}"/>
                                                         <NumericUpDown Value="{Binding RemainingUses}" Minimum="0"
-                                                                       Maximum="9" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                                       Maximum="9" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="5">
                                                         <TextBlock VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorPowerUsesSinceLevelUp}"/>
                                                         <NumericUpDown Value="{Binding UsesSinceLevelUp}" Minimum="0"
-                                                                       Maximum="10" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                                       Maximum="10" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="5">
                                                         <TextBlock VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorPowerUsesToLevelUp}"/>
                                                         <NumericUpDown Value="{Binding UsesToLevelUp}" Minimum="1"
-                                                                       Maximum="10" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                                       Maximum="10" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                                     </StackPanel>
                                                 </Grid>
                                             </HeaderedContentControl>
@@ -210,7 +210,7 @@
 
                             <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.Episode_Number}"/>
                             <NumericUpDown Grid.Row="2" Grid.Column="1" Margin="10,0,0,0" Value="{Binding Episode}" Minimum="1"
-                                           Maximum="5" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                           Maximum="5" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
 
                             <HeaderedContentControl Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Header="{x:Static assets:Strings.SaveEditorMostRecentObjectives}" Margin="10"
                                            HorizontalAlignment="Center" HorizontalContentAlignment="Center">
@@ -261,37 +261,37 @@
                                         <Image Source="{Binding HaruhiVoicePortrait, Converter={x:Static utility:SLConverters.SKBitmapToAvaloniaConverter}}"/>
                                         <TextBlock Text="{Binding HaruhiName}" VerticalAlignment="Center"/>
                                         <NumericUpDown Value="{Binding HaruhiFriendshipLevel}" Minimum="1"
-                                                       Maximum="255" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                       Maximum="255" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="5">
                                         <Image Source="{Binding AsahinaVoicePortrait, Converter={x:Static utility:SLConverters.SKBitmapToAvaloniaConverter}}"/>
                                         <TextBlock Text="{Binding AsahinaName}" VerticalAlignment="Center"/>
                                         <NumericUpDown Value="{Binding AsahinaFriendshipLevel}" Minimum="1"
-                                                       Maximum="255" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                       Maximum="255" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="5">
                                         <Image Source="{Binding NagatoVoicePortrait, Converter={x:Static utility:SLConverters.SKBitmapToAvaloniaConverter}}"/>
                                         <TextBlock Text="{Binding NagatoName}" VerticalAlignment="Center"/>
                                         <NumericUpDown Value="{Binding NagatoFriendshipLevel}" Minimum="1"
-                                                       Maximum="255" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                       Maximum="255" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="5">
                                         <Image Source="{Binding KoizumiVoicePortrait, Converter={x:Static utility:SLConverters.SKBitmapToAvaloniaConverter}}"/>
                                         <TextBlock Text="{Binding KoizumiName}" VerticalAlignment="Center"/>
                                         <NumericUpDown Value="{Binding KoizumiFriendshipLevel}" Minimum="1"
-                                                       Maximum="255" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                       Maximum="255" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="5">
                                         <Image Source="{Binding TsuruyaVoicePortrait, Converter={x:Static utility:SLConverters.SKBitmapToAvaloniaConverter}}"/>
                                         <TextBlock Text="{Binding TsuruyaName}" VerticalAlignment="Center"/>
                                         <NumericUpDown Value="{Binding TsuruyaFriendshipLevel}" Minimum="1"
-                                                       Maximum="255" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                       Maximum="255" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                     </StackPanel>
                                     <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="5">
                                         <Border Width="16" Height="16" Background="Transparent"/>
                                         <TextBlock Text="{x:Static assets:Strings.Unknown}" VerticalAlignment="Center"/>
                                         <NumericUpDown Value="{Binding UnknownFriendshipLevel}" Minimum="1"
-                                                       Maximum="255" FormatString="N0" Increment="1" ParsingNumberStyle="Integer" />
+                                                       Maximum="255" FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                                     </StackPanel>
                                 </Grid>
                             </HeaderedContentControl>
@@ -318,7 +318,7 @@
                                 <TextBlock VerticalAlignment="Center" Text="{x:Static assets:Strings.CommandIndexLabel}"/>
                                 <NumericUpDown Value="{Binding ScriptCommandIndex}"
                                                Minimum="0" Maximum="{Binding SelectedScriptSection.Objects.Count, Converter={StaticResource SubtractionConverter}, ConverterParameter=1}"
-                                               FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                               FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                             </StackPanel>
 
                             <Grid Grid.Row="0" Grid.Column="1" Grid.RowSpan="4" Margin="20,0">
@@ -375,7 +375,7 @@
                                 </Button>
                                 <NumericUpDown Value="{Binding FlagPage}" ShowButtonSpinner="False"
                                                Minimum="1" Maximum="{Binding NumPages}"
-                                               FormatString="N0" Increment="1" ParsingNumberStyle="Integer"/>
+                                               FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer"/>
                                 <TextBlock Text="/" Margin="0,10,0,0"/>
                                 <TextBlock Text="{Binding NumPages}" Margin="0,10,0,0"/>
                                 <Button Command="{Binding NextFlagsCommand}">
