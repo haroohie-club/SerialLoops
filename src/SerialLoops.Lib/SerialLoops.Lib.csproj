@@ -37,7 +37,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="MapIcons\*.png">
+    <EmbeddedResource Include="Resources\*.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
@@ -58,6 +58,12 @@
     <None Update="Defaults\DefaultNames.en-US.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Resources\BlankNameplate.png" />
+    <AvaloniaResource Include="Resources\BlankNameplateBaseArrow.png" />
+    <AvaloniaResource Include="Resources\MS-Gothic-Haruhi.ttf" />
   </ItemGroup>
 
 </Project>

@@ -372,10 +372,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
         InitializeProjectMenu();
 
-        using Stream blankNameplateStream = AssetLoader.Open(new("avares://SerialLoops/Assets/Graphics/BlankNameplate.png"));
-        _blankNameplate = SKBitmap.Decode(blankNameplateStream);
-        using Stream blankNameplateBaseArrowStream = AssetLoader.Open(new("avares://SerialLoops/Assets/Graphics/BlankNameplateBaseArrow.png"));
-        _blankNameplateBaseArrow = SKBitmap.Decode(blankNameplateBaseArrowStream);
         using Stream typefaceStream = AssetLoader.Open(new("avares://SerialLoops/Assets/Graphics/MS-Gothic-Haruhi.ttf"));
         _msGothicHaruhi = SKTypeface.FromStream(typefaceStream);
 
@@ -1118,201 +1114,63 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         IEnumerable<ItemDescription> unsavedItems = OpenProject.Items.Where(i => i.UnsavedChanges);
-        bool savedEventTable = false;
-        bool savedChrData = false;
-        bool savedExtra = false;
-        bool savedMessInfo = false;
-        bool changedScenario = false;
-        bool changedNameplates = false;
-        bool changedTopics = false;
-        bool changedSubs = false;
-        List<int> changedLayouts = [];
-        using SKCanvas nameplateCanvas = new(OpenProject.NameplateBitmap);
-        using SKCanvas speakerCanvas = new(OpenProject.SpeakerBitmap);
-
-        Dictionary<string, IncludeEntry[]> includes = new()
-        {
-            {
-                "GRPBIN",
-                OpenProject.Grp.GetSourceInclude().Split('\n').Where(s => !string.IsNullOrEmpty(s))
-                    .Select(i => new IncludeEntry(i)).ToArray()
-            },
-            {
-                "DATBIN",
-                OpenProject.Dat.GetSourceInclude().Split('\n').Where(s => !string.IsNullOrEmpty(s))
-                    .Select(i => new IncludeEntry(i)).ToArray()
-            },
-            {
-                "EVTBIN",
-                OpenProject.Evt.GetSourceInclude().Split('\n').Where(s => !string.IsNullOrEmpty(s))
-                    .Select(i => new IncludeEntry(i)).ToArray()
-            }
-        };
 
         foreach (ItemDescription item in unsavedItems)
         {
             switch (item.Type)
             {
                 case ItemDescription.ItemType.Background:
-                    if (!savedExtra)
-                    {
-                        IO.WriteStringFile(Path.Combine("assets", "data", $"{OpenProject.Extra.Index:X3}.s"),
-                            OpenProject.Extra.GetSource([]), OpenProject, Log);
-                        savedExtra = true;
-                    }
-
-                    ((BackgroundItem)item).Write(OpenProject, Log);
+                    OpenProject.Saver.SaveBackgroundItem((BackgroundItem)item);
                     break;
                 case ItemDescription.ItemType.BGM:
-                    if (!savedExtra)
-                    {
-                        IO.WriteStringFile(Path.Combine("assets", "data", $"{OpenProject.Extra.Index:X3}.s"),
-                            OpenProject.Extra.GetSource([]), OpenProject, Log);
-                        savedExtra = true;
-                    }
+                    OpenProject.Saver.SaveBackgroundMusicItem((BackgroundMusicItem)item);
                     break;
                 case ItemDescription.ItemType.Character:
-                    CharacterItem characterItem = (CharacterItem)item;
-                    if (characterItem.NameplateProperties.Name != item.DisplayName[4..] || characterItem.NameplateOverride is not null)
-                    {
-                        characterItem.Rename($"CHR_{characterItem.NameplateProperties.Name}", OpenProject);
-                        if (characterItem.NameplateOverride is not null)
-                        {
-                            nameplateCanvas.DrawRect(new(0, 16 * ((int)characterItem.MessageInfo.Character - 1), 64,
-                                16 * (int)characterItem.MessageInfo.Character), new() { Color = new(0, 128, 0)});
-                            OpenProject.SpeakerBitmap.Erase(SKColors.Transparent, new(0, 16 * ((int)characterItem.MessageInfo.Character - 1), 64,
-                                16 * (int)characterItem.MessageInfo.Character));
-                            nameplateCanvas.DrawBitmap(
-                                characterItem.NameplateOverride,
-                                new SKRect(0, 16 * ((int)characterItem.MessageInfo.Character - 1), 64,
-                                    16 * (int)characterItem.MessageInfo.Character), SKSamplingOptions.Default);
-                            speakerCanvas.DrawBitmap(
-                                characterItem.NameplateOverride,
-                                new SKRect(0, 16 * ((int)characterItem.MessageInfo.Character - 1), 64,
-                                    16 * (int)characterItem.MessageInfo.Character), SKSamplingOptions.Default);
-                        }
-                        else
-                        {
-                            nameplateCanvas.DrawBitmap(
-                                characterItem.GetNewNameplate(_blankNameplate, _blankNameplateBaseArrow, OpenProject),
-                                new SKRect(0, 16 * ((int)characterItem.MessageInfo.Character - 1), 64,
-                                    16 * (int)characterItem.MessageInfo.Character), SKSamplingOptions.Default);
-                            speakerCanvas.DrawBitmap(
-                                characterItem.GetNewNameplate(_blankNameplate, _blankNameplateBaseArrow, OpenProject,
-                                    transparent: true),
-                                new SKRect(0, 16 * ((int)characterItem.MessageInfo.Character - 1), 64,
-                                    16 * (int)characterItem.MessageInfo.Character), SKSamplingOptions.Default);
-                        }
-                        changedNameplates = true;
-                    }
-
-                    if (!savedMessInfo)
-                    {
-                        IO.WriteStringFile(Path.Combine("assets", "data", $"{OpenProject.MessInfo.Index:X3}.s"),
-                            OpenProject.MessInfo.GetSource([]), OpenProject, Log);
-                        savedMessInfo = true;
-                    }
+                    OpenProject.Saver.SaveCharacterItem((CharacterItem)item);
                     break;
                 case ItemDescription.ItemType.Character_Sprite:
-                    if (!savedChrData)
-                    {
-                        IO.WriteStringFile(Path.Combine("assets", "data", $"{OpenProject.ChrData.Index:X3}.s"),
-                            OpenProject.ChrData.GetSource(new()
-                            {
-                                { "GRPBIN", OpenProject.Grp.GetSourceInclude().Split('\n').Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => new IncludeEntry(l)).ToArray() }
-                            }), OpenProject, Log);
-                        savedChrData = true;
-                    }
-                    CharacterSpriteItem characterSpriteItem = (CharacterSpriteItem)item;
-                    characterSpriteItem.Graphics.Write(OpenProject, Log);
+                    OpenProject.Saver.SaveCharacterSpriteItem((CharacterSpriteItem)item);
                     break;
                 case ItemDescription.ItemType.Chess_Puzzle:
-                    ChessPuzzleItem chessPuzzleItem = (ChessPuzzleItem)item;
-                    IO.WriteStringFile(Path.Combine("assets", "data", $"{chessPuzzleItem.ChessPuzzle.Index:X3}.s"),
-                        chessPuzzleItem.ChessPuzzle.GetSource([]), OpenProject, Log);
+                    OpenProject.Saver.SaveChessPuzzleItem((ChessPuzzleItem)item);
                     break;
                 case ItemDescription.ItemType.Chibi:
-                    ChibiItem chibiItem = (ChibiItem)item;
-                    foreach (string chibiEntry in chibiItem.ChibiEntryModifications.Keys)
-                    {
-                        if (chibiItem.ChibiEntryModifications[chibiEntry])
-                        {
-                            chibiItem.ChibiEntries.FirstOrDefault(c => c.Name == chibiEntry).Chibi
-                                ?.Write(OpenProject, Log);
-                        }
-                    }
+                    OpenProject.Saver.SaveChibiItem((ChibiItem)item);
                     break;
                 case ItemDescription.ItemType.Group_Selection:
-                    GroupSelectionItem groupSelectionItem = (GroupSelectionItem)item;
-                    OpenProject.Scenario.Selects[groupSelectionItem.Index] = groupSelectionItem.Selection;
-                    changedScenario = true;
+                    OpenProject.Saver.SaveGroupSelectionItem((GroupSelectionItem)item);
                     break;
                 case ItemDescription.ItemType.Place:
-                    PlaceItem placeItem = (PlaceItem)item;
-                    if (placeItem.PlaceName != item.DisplayName[4..])
-                    {
-                        placeItem.Rename($"PLC_{placeItem.PlaceName}", OpenProject);
-                    }
-
-                    MemoryStream placeStream = new();
-                    SKBitmap newPlaceImage =
-                        PlaceItem.Unscramble(PlaceItem.Unscramble(placeItem.GetNewPlaceGraphic(_msGothicHaruhi)));
-                    placeItem.PlaceGraphic.SetImage(newPlaceImage);
-                    newPlaceImage.Encode(placeStream, SKEncodedImageFormat.Png, 1);
-                    IO.WriteBinaryFile(Path.Combine("assets", "graphics", $"{placeItem.PlaceGraphic.Index:X3}.png"),
-                        placeStream.ToArray(), OpenProject, Log);
-                    IO.WriteStringFile(Path.Combine("assets", "graphics", $"{placeItem.PlaceGraphic.Index:X3}.gi"),
-                        placeItem.PlaceGraphic.GetGraphicInfoFile(), OpenProject, Log);
+                    OpenProject.Saver.SavePlaceItem((PlaceItem)item);
                     break;
                 case ItemDescription.ItemType.Item:
-                    ((ItemItem)item).Write(OpenProject, Log);
+                    OpenProject.Saver.SaveItemItem((ItemItem)item);
                     break;
                 case ItemDescription.ItemType.Layout:
-                    GraphicsFile layout = ((LayoutItem)item).Layout;
-                    if (!changedLayouts.Contains(layout.Index))
-                    {
-                        changedLayouts.Add(layout.Index);
-                        IO.WriteStringFile(Path.Combine("assets", "graphics", $"{layout.Index:X3}.lay"), JsonSerializer.Serialize(layout.LayoutEntries, Project.SERIALIZER_OPTIONS), OpenProject, Log);
-                    }
+                    OpenProject.Saver.SaveLayoutItem((LayoutItem)item);
                     break;
                 case ItemDescription.ItemType.Puzzle:
-                    PuzzleFile puzzle = ((PuzzleItem)item).Puzzle;
-                    IO.WriteStringFile(Path.Combine("assets", "data", $"{puzzle.Index:X3}.s"), puzzle.GetSource(includes), OpenProject, Log);
+                    OpenProject.Saver.SavePuzzleItem((PuzzleItem)item);
                     break;
                 case ItemDescription.ItemType.Scenario:
-                    ScenarioStruct scenario = ((ScenarioItem)item).Scenario;
-                    OpenProject.Scenario.Commands = scenario.Commands;
-                    changedScenario = true;
+                    OpenProject.Saver.SaveScenarioItem((ScenarioItem)item);
                     break;
                 case ItemDescription.ItemType.Script:
-                    if (!savedEventTable)
-                    {
-                        OpenProject.RecalculateEventTable();
-                        IO.WriteStringFile(Path.Combine("assets", "events", $"{OpenProject.EventTableFile.Index:X3}.s"), OpenProject.EventTableFile.GetSource(includes), OpenProject, Log);
-                        savedEventTable = true;
-                    }
-                    EventFile evt = ((ScriptItem)item).Event;
-                    evt.CollectGarbage();
-                    IO.WriteStringFile(Path.Combine("assets", "events", $"{evt.Index:X3}.s"), evt.GetSource(includes), OpenProject, Log);
+                    OpenProject.Saver.SaveScriptItem((ScriptItem)item);
                     break;
                 case ItemDescription.ItemType.System_Texture:
-                    ((SystemTextureItem)item).Write(OpenProject, Log);
+                    OpenProject.Saver.SaveSystemTextureItem((SystemTextureItem)item);
                     break;
                 case ItemDescription.ItemType.Topic:
-                    changedTopics = true;
+                    OpenProject.Saver.SaveTopicItem();
                     break;
                 case ItemDescription.ItemType.Voice:
-                    VoicedLineItem vce = (VoicedLineItem)item;
-                    if (OpenProject.VoiceMap is not null)
-                    {
-                        changedSubs = true;
-                    }
+                    OpenProject.Saver.SaveVoicedLineItem((VoicedLineItem)item);
                     break;
                 case ItemDescription.ItemType.Save:
-                    SaveItem save = (SaveItem)item;
                     try
                     {
-                        File.WriteAllBytes(save.SaveLoc, save.Save.GetBytes());
+                        OpenProject.Saver.SaveSaveItem((SaveItem)item);
                     }
                     catch (Exception ex)
                     {
@@ -1325,37 +1183,6 @@ public partial class MainWindowViewModel : ViewModelBase
             }
 
             item.UnsavedChanges = false;
-        }
-
-        if (changedScenario)
-        {
-            IO.WriteStringFile(
-                Path.Combine("assets", "events", $"{OpenProject.Evt.GetFileByName("SCENARIOS").Index:X3}.s"),
-                OpenProject.Scenario.GetSource(includes, Log), OpenProject, Log);
-        }
-
-        if (changedNameplates)
-        {
-            nameplateCanvas.Flush();
-            speakerCanvas.Flush();
-            MemoryStream nameplateStream = new();
-            OpenProject.NameplateBitmap.Encode(nameplateStream, SKEncodedImageFormat.Png, 1);
-            IO.WriteBinaryFile(Path.Combine("assets", "graphics", "B87.png"), nameplateStream.ToArray(),
-                OpenProject, Log);
-            IO.WriteStringFile(Path.Combine("assets", "graphics", "B87.gi"), JsonSerializer.Serialize(OpenProject.NameplateInfo),
-                OpenProject, Log);
-        }
-
-        if (changedTopics)
-        {
-            IO.WriteStringFile(Path.Combine("assets", "events", $"{OpenProject.TopicFile.Index:X3}.s"),
-                OpenProject.TopicFile.GetSource([]), OpenProject, Log);
-        }
-
-        if (changedSubs)
-        {
-            IO.WriteStringFile(Path.Combine("assets", "events", $"{OpenProject.VoiceMap.Index:X3}.s"),
-                OpenProject.VoiceMap.GetSource(), OpenProject, Log);
         }
 
         OpenProject.Save(Log);

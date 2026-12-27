@@ -54,6 +54,8 @@ public partial class Project
     public ProjectSettings Settings { get; set; }
     [JsonIgnore]
     public List<ItemDescription> Items { get; set; } = [];
+    [JsonIgnore]
+    public ProjectSaver Saver { get; set; }
 
     // Archives
     [JsonIgnore]
@@ -136,6 +138,7 @@ public partial class Project
         LangCode = langCode;
         ConfigUser = configUser;
         Localize = localize;
+        Saver = new(this, log);
         log.Log("Creating project directories...");
         try
         {
@@ -189,6 +192,7 @@ public partial class Project
     public LoadProjectResult Load(ConfigUser configUser, ILogger log, IProgressTracker tracker)
     {
         ConfigUser = configUser;
+        Saver = new(this, log);
         LoadProjectSettings(log, tracker);
         ClearOrCreateCaches(configUser.CachesDirectory, log);
         if (Directory.GetFiles(Path.Combine(IterativeDirectory, "assets"), "*", SearchOption.AllDirectories).Length > 0)
