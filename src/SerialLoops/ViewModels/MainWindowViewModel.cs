@@ -1162,7 +1162,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     OpenProject.Saver.SaveSystemTextureItem((SystemTextureItem)item);
                     break;
                 case ItemDescription.ItemType.Topic:
-                    OpenProject.Saver.SaveTopicItem();
+                    OpenProject.Saver.SaveTopicItem((TopicItem)item);
                     break;
                 case ItemDescription.ItemType.Voice:
                     OpenProject.Saver.SaveVoicedLineItem((VoicedLineItem)item);
@@ -1181,8 +1181,6 @@ public partial class MainWindowViewModel : ViewModelBase
                     Log.LogWarning($"Saving for {item.Type}s not yet implemented.");
                     break;
             }
-
-            item.UnsavedChanges = false;
         }
 
         OpenProject.Save(Log);

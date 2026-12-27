@@ -85,6 +85,7 @@ public class ProjectSaver(Project project, ILogger log)
         SaveExtra();
 
         item.Write(project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveBackgroundMusicItem(BackgroundMusicItem item)
@@ -93,6 +94,7 @@ public class ProjectSaver(Project project, ILogger log)
             return;
 
         SaveExtra();
+        item.UnsavedChanges = false;
     }
 
     public void SaveCharacterItem(CharacterItem item)
@@ -140,6 +142,7 @@ public class ProjectSaver(Project project, ILogger log)
         }
 
         SaveMessInfo();
+        item.UnsavedChanges = false;
     }
 
     public void SaveCharacterSpriteItem(CharacterSpriteItem item)
@@ -147,12 +150,14 @@ public class ProjectSaver(Project project, ILogger log)
         SaveChrData();
 
         item.Graphics.Write(project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveChessPuzzleItem(ChessPuzzleItem item)
     {
         IO.WriteStringFile(Path.Combine("assets", "data", $"{item.ChessPuzzle.Index:X3}.s"),
             item.ChessPuzzle.GetSource([]), project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveChibiItem(ChibiItem item)
@@ -165,12 +170,14 @@ public class ProjectSaver(Project project, ILogger log)
                     ?.Write(project, log);
             }
         }
+        item.UnsavedChanges = false;
     }
 
     public void SaveGroupSelectionItem(GroupSelectionItem item)
     {
         project.Scenario.Selects[item.Index] = item.Selection;
         SaveScenario();
+        item.UnsavedChanges = false;
     }
 
     public void SavePlaceItem(PlaceItem item)
@@ -190,11 +197,13 @@ public class ProjectSaver(Project project, ILogger log)
             placeStream.ToArray(), project, log);
         IO.WriteStringFile(Path.Combine("assets", "graphics", $"{item.PlaceGraphic.Index:X3}.gi"),
             item.PlaceGraphic.GetGraphicInfoFile(), project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveItemItem(ItemItem item)
     {
         item.Write(project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveLayoutItem(LayoutItem item)
@@ -202,6 +211,7 @@ public class ProjectSaver(Project project, ILogger log)
         GraphicsFile layout = item.Layout;
         IO.WriteStringFile(Path.Combine("assets", "graphics", $"{layout.Index:X3}.lay"),
             JsonSerializer.Serialize(layout.LayoutEntries, Project.SERIALIZER_OPTIONS), project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SavePuzzleItem(PuzzleItem item)
@@ -209,6 +219,7 @@ public class ProjectSaver(Project project, ILogger log)
         PuzzleFile puzzle = item.Puzzle;
         IO.WriteStringFile(Path.Combine("assets", "data", $"{puzzle.Index:X3}.s"), puzzle.GetSource(GetIncludes()),
             project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveScenarioItem(ScenarioItem item)
@@ -216,6 +227,7 @@ public class ProjectSaver(Project project, ILogger log)
         ScenarioStruct scenario = item.Scenario;
         project.Scenario.Commands = scenario.Commands;
         SaveScenario();
+        item.UnsavedChanges = false;
     }
 
     public void SaveScriptItem(ScriptItem item)
@@ -226,17 +238,20 @@ public class ProjectSaver(Project project, ILogger log)
         EventFile evt = item.Event;
         evt.CollectGarbage();
         IO.WriteStringFile(Path.Combine("assets", "events", $"{evt.Index:X3}.s"), evt.GetSource(includes), project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveSystemTextureItem(SystemTextureItem item)
     {
         item.Write(project, log);
+        item.UnsavedChanges = false;
     }
 
-    public void SaveTopicItem()
+    public void SaveTopicItem(TopicItem item)
     {
         IO.WriteStringFile(Path.Combine("assets", "events", $"{project.TopicFile.Index:X3}.s"),
             project.TopicFile.GetSource([]), project, log);
+        item.UnsavedChanges = false;
     }
 
     public void SaveVoicedLineItem(VoicedLineItem item)
@@ -245,12 +260,14 @@ public class ProjectSaver(Project project, ILogger log)
         {
             IO.WriteStringFile(Path.Combine("assets", "events", $"{project.VoiceMap.Index:X3}.s"),
                 project.VoiceMap.GetSource(), project, log);
+            item.UnsavedChanges = false;
         }
     }
 
-    public void SaveSaveItem(SaveItem save)
+    public void SaveSaveItem(SaveItem item)
     {
-        File.WriteAllBytes(save.SaveLoc, save.Save.GetBytes());
+        File.WriteAllBytes(item.SaveLoc, item.Save.GetBytes());
+        item.UnsavedChanges = false;
     }
 
     public void SaveNameplates(SKCanvas nameplateCanvas, SKCanvas speakerCanvas)
