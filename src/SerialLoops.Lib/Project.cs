@@ -1011,7 +1011,7 @@ public partial class Project
             tracker.Finished++;
             Items.Add(new LayoutItem(0xC45, puzzlePhaseGraphics, 163, 3, "LYT_MAIN_TOPICS_OBTAINED", this));
             tracker.Finished++;
-            Items.Add(new LayoutItem(0xC45, puzzlePhaseGraphics, 163, 3, "LYT_ACCIDENT_BUTTON", this));
+            Items.Add(new LayoutItem(0xC45, puzzlePhaseGraphics, 169, 2, "LYT_ACCIDENT_BUTTON", this));
             tracker.Finished++;
             Items.Add(new LayoutItem(0xC45, puzzlePhaseGraphics, 175, 2, "LYT_MAIN_TOPIC", this));
             tracker.Finished++;
