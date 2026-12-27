@@ -101,12 +101,13 @@
                         </TextBox>
                     </StackPanel>
 
-                    <ItemsRepeater ItemsSource="{Binding Routes}" MinHeight="800">
-                        <ItemsRepeater.Layout>
-                            <UniformGridLayout Orientation="Horizontal" MaximumRowsOrColumns="5" ItemsJustification="Center"
-                                               MinColumnSpacing="32" MinRowSpacing="32" MinItemWidth="200" MinItemHeight="300"/>
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
+                    <ItemsControl ItemsSource="{Binding Routes}" MinHeight="800">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemsAlignment="Center" ItemSpacing="32" LineSpacing="32" ItemWidth="200"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="vm:ScenarioRouteViewModel">
                                 <StackPanel Orientation="Vertical" Spacing="16">
                                     <TextBox Text="{Binding Title}" HorizontalAlignment="Center" Width="200"/>
@@ -137,8 +138,8 @@
                                     </StackPanel>
                                 </StackPanel>
                             </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </DockPanel>
         </DockPanel>
