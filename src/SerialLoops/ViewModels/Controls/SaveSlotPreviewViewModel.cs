@@ -16,6 +16,8 @@ public partial class SaveSlotPreviewViewModel : ViewModelBase
     private SaveItem _save;
     private int _slotNum;
     public SaveSlotData SlotData { get; }
+    [Reactive]
+    public partial bool ClearEnabled { get; set; }
 
     [Reactive]
     public partial SKBitmap SaveSlotPreview { get; set; }
@@ -34,6 +36,7 @@ public partial class SaveSlotPreviewViewModel : ViewModelBase
         _window = window;
         SaveSlotPreview = new SaveFilePreview(SlotData, _window.OpenProject).DrawPreview();
 
+        ClearEnabled = SlotData.EpisodeNumber > 0;
         SlotEditCommand = ReactiveCommand.CreateFromTask(EditSlot);
         SlotClearCommand = ReactiveCommand.Create(ClearSlot);
     }
@@ -45,6 +48,8 @@ public partial class SaveSlotPreviewViewModel : ViewModelBase
             DataContext = new SaveSlotEditorDialogViewModel(_save, SlotData, _save.DisplayName, SlotName,
                 _window.OpenProject, _window.Log, _window.EditorTabs),
         }.ShowDialog(_window.Window);
+        SaveSlotPreview = new SaveFilePreview(SlotData, _window.OpenProject).DrawPreview();
+        ClearEnabled = SlotData.EpisodeNumber > 0;
     }
 
     private void ClearSlot()
@@ -53,5 +58,6 @@ public partial class SaveSlotPreviewViewModel : ViewModelBase
         _save.UnsavedChanges = true;
         _window.Log.Log($"Cleared Save File {_slotNum}.");
         SaveSlotPreview = new SaveFilePreview(SlotData, _window.OpenProject).DrawPreview();
+        ClearEnabled = SlotData.EpisodeNumber > 0;
     }
 }

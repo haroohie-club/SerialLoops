@@ -89,11 +89,11 @@ public class IntGreaterThanConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (targetType == typeof(int))
+        if (value?.GetType() == typeof(int))
         {
             return (int)value > int.Parse((string)parameter);
         }
-        if (targetType == typeof(short))
+        if (value?.GetType() == typeof(short))
         {
             return (short)value > int.Parse((string)parameter);
         }

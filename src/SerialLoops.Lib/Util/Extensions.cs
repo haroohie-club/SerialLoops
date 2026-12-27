@@ -291,6 +291,7 @@ public static partial class Extensions
                 if (commands[i].Verb == CommandVerb.BG_DISP || commands[i].Verb == CommandVerb.BG_DISP2 || (commands[i].Verb == CommandVerb.BG_FADE && ((BgScriptParameter)commands[i].Parameters[0]).Background is not null))
                 {
                     quickSave.BgIndex = (short)((BgScriptParameter)commands[i].Parameters[0]).Background.Id;
+                    break;
                 }
             }
             quickSave.CgIndex = (short)scriptPreview.Background.Id;
