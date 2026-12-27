@@ -40,7 +40,7 @@
                                                FormatString="{}{0:0.}" Increment="1" ParsingNumberStyle="Integer" />
                             </StackPanel>
 
-                            <HeaderedContentControl Grid.Row="1" Grid.Column="0" Header="{x:Static assets:Strings.SaveEditorDialogueVolumeConfigLabel}" Margin="10"
+                            <HeaderedContentControl Grid.Row="1" Grid.Column="0" Header="{x:Static assets:Strings.SaveEditorVolumeConfigHeader}" Margin="10"
                                            HorizontalAlignment="Center" HorizontalContentAlignment="Center">
                                 <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
                                     <TextBlock Grid.Column="0" Grid.Row="0" VerticalAlignment="Center" Text="{x:Static assets:Strings.SaveEditorQuicksaveMusic}" />
