@@ -9,9 +9,9 @@ jobs:
     strategy:
       matrix:
         platform:
-        - { name: 'Linux', rid: 'linux-x64', vm: 'ubuntu-latest', tfm: 'net10.0', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
-        - { name: 'macOS', rid: 'osx-arm64', vm: 'xcode-27', tfm: 'net10.0-macos', filter: '' }
-        - { name: 'Windows', rid: 'win-x64', vm: 'windows-latest', tfm: 'net10.0-windows', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
+        - { name: 'Linux', rid: 'linux-x64', vm: 'ubuntu-latest', tfm: 'net10.0', test-tfm: 'net10.0', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
+        - { name: 'macOS', rid: 'osx-arm64', vm: 'xcode-27', tfm: 'net10.0-macos', test-tfm: 'net10.0', filter: '' }
+        - { name: 'Windows', rid: 'win-x64', vm: 'windows-latest', tfm: 'net10.0-windows', test-tfm: 'net10.0-windows', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
       fail-fast: false
     name: ${{ matrix.platform.name }}
     runs-on: ${{ matrix.platform.vm }}
@@ -35,7 +35,7 @@ jobs:
       - name: Build
         run: dotnet build src/SerialLoops/SerialLoops.csproj -f ${{ matrix.platform.tfm }}
       - name: Test
-        run: dotnet test test/SerialLoops.Tests.Headless/SerialLoops.Tests.Headless.csproj -f ${{ matrix.platform.tfm }} ${{ matrix.platform.filter }} --logger:"trx;LogFileName=TestResults_${{ matrix.platform.rid }}.trx"
+        run: dotnet test test/SerialLoops.Tests.Headless/SerialLoops.Tests.Headless.csproj -f ${{ matrix.platform.test-tfm }} ${{ matrix.platform.filter }} --logger:"trx;LogFileName=TestResults_${{ matrix.platform.rid }}.trx"
       - name: Upload test results for reporter
         uses: actions/upload-artifact@v4
         if: success() || failure()
