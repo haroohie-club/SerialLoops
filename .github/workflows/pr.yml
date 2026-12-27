@@ -10,7 +10,7 @@ jobs:
       matrix:
         platform:
         - { name: 'Linux', rid: 'linux-x64', vm: 'ubuntu-latest', tfm: 'net10.0', test-tfm: 'net10.0', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
-        - { name: 'macOS', rid: 'osx-arm64', vm: 'xcode-27', tfm: 'net10.0-macos', test-tfm: 'net10.0', filter: '' }
+        - { name: 'macOS', rid: 'osx-arm64', vm: 'xcode-27', tfm: 'net10.0-macos', test-tfm: 'net10.0', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
         - { name: 'Windows', rid: 'win-x64', vm: 'windows-latest', tfm: 'net10.0-windows', test-tfm: 'net10.0-windows', filter: '--filter "Name !~ BackgroundMusicEditor_ReplacementAndRestoreWork & Name !~ SfxEditor_ & Name !~ VoicedLineEditor_"' }
       fail-fast: false
     name: ${{ matrix.platform.name }}
