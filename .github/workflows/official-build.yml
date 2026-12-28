@@ -124,7 +124,7 @@ jobs:
         type: [ { image: 'ubuntu-latest', rid: 'linux-x64', arch: 'x86_64' },  { image: 'ubuntu-24.04-arm', rid: 'linux-arm64', arch: 'aarch64' } ]
     runs-on: ${{ matrix.type.image }}
     container:
-      image: fedora:39
+      image: fedora:43
     steps:
       - name: Install git on container
         run: dnf install -y git
@@ -143,7 +143,7 @@ jobs:
           pushd ~
           rpmbuild -bb rpmbuild/SPECS/SerialLoops.spec
           popd
-          mv ~/rpmbuild/RPMS/${{ matrix.type.arch }}/SerialLoops-${{ env.SLVersion }}-1.fc39.${{ matrix.type.arch }}.rpm SerialLoops-${{ matrix.type.rid }}.rpm
+          mv ~/rpmbuild/RPMS/${{ matrix.type.arch }}/SerialLoops-${{ env.SLVersion }}-1.fc43.${{ matrix.type.arch }}.rpm SerialLoops-${{ matrix.type.rid }}.rpm
       - name: Upload rpm
         uses: actions/upload-artifact@v4
         with:
@@ -179,6 +179,8 @@ jobs:
         uses: actions/setup-dotnet@v4.1.0
         with:
           dotnet-version: '10.0.x'
+      - name: Install macOS Workload
+        run: dotnet workload install macos
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
