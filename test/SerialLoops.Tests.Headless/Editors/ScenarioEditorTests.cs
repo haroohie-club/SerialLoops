@@ -11,10 +11,12 @@ using HaruhiChokuretsuLib.Archive;
 using HaruhiChokuretsuLib.Archive.Data;
 using HaruhiChokuretsuLib.Archive.Event;
 using HaruhiChokuretsuLib.Archive.Graphics;
+using HaruhiChokuretsuLib.Util;
 using Moq;
 using NUnit.Framework;
 using SerialLoops.Lib;
 using SerialLoops.Lib.Items;
+using SerialLoops.Lib.Util;
 using SerialLoops.Models;
 using SerialLoops.Tests.Shared;
 using SerialLoops.ViewModels;
@@ -472,6 +474,40 @@ public class ScenarioEditorTests
                 Assert.That(savedSource, Does.Contain("SAVE 50"));
                 Assert.That(savedSource, Does.Not.Contain("LOAD_SCENE \"EV358S\""));
                 Assert.That(savedSource, Does.Contain("LOAD_SCENE \"EV360S\""));
+            }
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ScenarioEditor_ScenarioAndGroupSelectionChangesAreSavedTogether(bool scenarioFirst)
+    {
+        if (scenarioFirst)
+        {
+            _project.Items.Remove(_scenario);
+            _project.Items.Insert(0, _scenario);
+        }
+        GroupSelectionItem groupSelection = _project.Items.OfType<GroupSelectionItem>().First();
+        groupSelection.Selection.Activities.First(a => a is not null).Title = "New Title".GetOriginalString(_project);
+        groupSelection.UnsavedChanges = true;
+        (ScenarioEditorViewModel editorVm, _, _) = OpenEditor();
+        editorVm.SelectedCommand = editorVm.Commands[1];
+        editorVm.DeleteCommand.Execute(null);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_scenario.UnsavedChanges, Is.False);
+            Assert.That(groupSelection.UnsavedChanges, Is.False);
+        }
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "events", "244.s"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(savedSource, Does.Contain("New Title".GetOriginalString(_project).EscapeShiftJIS()));
+                Assert.That(savedSource, Does.Not.Contain("LOAD_SCENE \"EV358S\""));
             }
         }
     }

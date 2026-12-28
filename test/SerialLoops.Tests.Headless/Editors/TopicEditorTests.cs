@@ -9,6 +9,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using HaruhiChokuretsuLib.Archive.Event;
+using HaruhiChokuretsuLib.Util;
 using Moq;
 using NUnit.Framework;
 using SerialLoops.Controls;
@@ -333,6 +334,70 @@ public class TopicEditorTests
             {
                 Assert.That(savedSource, Is.Not.EqualTo(initialSource));
                 Assert.That(savedSource, Is.EqualTo(_project.TopicFile.GetSource([])));
+            }
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase(new[] { 202, 302 }, "Haruhi and Character")]
+    [TestCase(new[] { 122, 202, 302, 602 }, "One of Each Type")]
+    [TestCase(new[] { 122, 145, 154, 191 }, "All Main")]
+    public void TopicEditor_MultipleTopicChangesAreSaved(int[] ids, string topicTypes)
+    {
+        TopicItem[] topics = ids.Select(GetTopicItem).ToArray();
+        TopicEditorViewModel[] editorVms =
+            topics.Select(t => new TopicEditorViewModel(t, _mainWindowViewModel, _log)).ToArray();
+        TopicItem unchangedTopic = GetTopicItem(203);
+        string unchangedTitle = unchangedTopic.TopicEntry.Title;
+
+        for (int i = 0; i < topics.Length; i++)
+        {
+            editorVms[i].Title = $"Test Topic {i}";
+            editorVms[i].BaseTimeGain = (short)(200 + i);
+        }
+        Assert.That(topics.Select(t => t.UnsavedChanges), Has.All.True);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(topics.Select(t => t.UnsavedChanges), Has.All.False);
+            Assert.That(topics.Select(t => (int)t.TopicEntry.BaseTimeGain),
+                Is.EqualTo(Enumerable.Range(200, topics.Length)));
+            Assert.That(unchangedTopic.TopicEntry.Title, Is.EqualTo(unchangedTitle));
+        }
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "events", "245.s"));
+            using (Assert.EnterMultipleScope())
+            {
+                for (int i = 0; i < topics.Length; i++)
+                {
+                    Assert.That(savedSource,
+                        Does.Contain($"Test Topic {i}".GetOriginalString(_project).EscapeShiftJIS()));
+                }
+                Assert.That(savedSource, Is.EqualTo(_project.TopicFile.GetSource([])));
+            }
+        }
+    }
+
+    [AvaloniaTest]
+    public void TopicEditor_ConsecutiveSavesKeepEarlierChanges()
+    {
+        TopicItem[] topics = [GetTopicItem(202), GetTopicItem(302)];
+        for (int i = 0; i < topics.Length; i++)
+        {
+            TopicEditorViewModel editorVm = new(topics[i], _mainWindowViewModel, _log) { Title = $"Test Topic {i}" };
+            _mainWindowViewModel.SaveProjectCommand.Execute(null);
+            Assert.That(editorVm.Title, Is.EqualTo($"Test Topic {i}"));
+        }
+
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "events", "245.s"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(savedSource, Does.Contain("Test Topic 0".GetOriginalString(_project).EscapeShiftJIS()));
+                Assert.That(savedSource, Does.Contain("Test Topic 1".GetOriginalString(_project).EscapeShiftJIS()));
             }
         }
     }

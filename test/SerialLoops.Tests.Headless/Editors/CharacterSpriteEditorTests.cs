@@ -532,4 +532,40 @@ public class CharacterSpriteEditorTests
 
         editorVm.AnimatedImage.Stop();
     }
+
+    [AvaloniaTest]
+    public void CharacterSpriteEditor_MultipleSpriteChangesAreSaved()
+    {
+        CharacterSpriteItem[] sprites = [GetSpriteItem(Speaker.KYON_SIS), GetSpriteItem(Speaker.NAGATO)];
+        Speaker[] newCharacters = [Speaker.HARUHI, Speaker.KOIZUMI];
+        string initialSource = GetSpriteSource();
+        for (int i = 0; i < sprites.Length; i++)
+        {
+            CharacterSpriteEditorViewModel editorVm = new(sprites[i], _mainWindowViewModel, _log);
+            editorVm.Character = editorVm.Characters.First(c => c.MessageInfo.Character == newCharacters[i]);
+            editorVm.AnimatedImage.Stop();
+        }
+        Assert.That(sprites.Select(s => s.UnsavedChanges), Has.All.True);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(sprites.Select(s => s.UnsavedChanges), Has.All.False);
+            Assert.That(_project.ChrData.Sprites.Select(s => s.Character), Is.EqualTo(newCharacters));
+        }
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "data", "008.s"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(savedSource, Is.Not.EqualTo(initialSource));
+                Assert.That(savedSource, Is.EqualTo(GetSpriteSource()));
+                foreach (CharacterSpriteItem sprite in sprites)
+                {
+                    Assert.That(File.Exists(Path.Combine(directory, "assets", "graphics",
+                        $"{sprite.Graphics.EyeTexture.Index:X3}.png")), Is.True);
+                }
+            }
+        }
+    }
 }

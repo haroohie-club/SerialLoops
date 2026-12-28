@@ -55,6 +55,7 @@ public static class MockPreparationExtensions
         mockedProject.Name = "Test";
 
         mockedProject.Localize = s => s;
+        mockedProject.Saver = new(mockedProject, new TestConsoleLogger());
     }
 
     public static void SetupFileAccessMocks<T>(this Mock<ArchiveFile<T>> archiveMock, T file, int index, string name) where T : FileInArchive, new()

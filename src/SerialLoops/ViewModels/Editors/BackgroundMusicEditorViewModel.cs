@@ -48,6 +48,9 @@ public partial class BackgroundMusicEditorViewModel : EditorViewModel
 
         _titleBoxTextChangedCommand = ReactiveCommand.Create<string>(TitleBox_TextChanged);
         BgmPlayer = new(Bgm, _log, Bgm.BgmName, Bgm.Name, (short?)(Bgm.Flag - 1), !string.IsNullOrEmpty(Bgm.BgmName) ? _titleBoxTextChangedCommand : null, initializePlayer);
+        _loopEnabled = ((AdxWaveProvider)BgmPlayer.Sound).LoopEnabled;
+        _loopStartSample = ((AdxWaveProvider)BgmPlayer.Sound).LoopStartSample;
+        _loopEndSample = ((AdxWaveProvider)BgmPlayer.Sound).LoopEndSample;
         ManageLoopCommand = ReactiveCommand.CreateFromTask(ManageLoop_Executed);
         AdjustVolumeCommand = ReactiveCommand.CreateFromTask(AdjustVolume_Executed);
         ExtractCommand = ReactiveCommand.CreateFromTask(Extract_Executed);
@@ -59,7 +62,7 @@ public partial class BackgroundMusicEditorViewModel : EditorViewModel
     {
         if (!string.IsNullOrEmpty(newText) && !newText.Equals(Bgm.BgmName))
         {
-            _project.Extra.Bgms[_project.Extra.Bgms.IndexOf(_project.Extra.Bgms.First(b => b.Name.GetSubstitutedString(_project) == Bgm.BgmName))].Name = newText.GetOriginalString(_project);
+            _project.Extra.Bgms[_project.Extra.Bgms.IndexOf(_project.Extra.Bgms.First(b => b.Index == Bgm.Index))].Name = newText.GetOriginalString(_project);
             Bgm.BgmName = newText;
             Bgm.DisplayName = $"{Bgm.Name} - {Bgm.BgmName}";
             Bgm.UnsavedChanges = true;
@@ -94,7 +97,7 @@ public partial class BackgroundMusicEditorViewModel : EditorViewModel
             ProgressDialogViewModel firstTracker = new(Strings.BgmEditorReplaceBgmTrack, Strings.BgmEditorReplacingProgressMessage);
             ProgressDialogViewModel secondTracker = new(Strings.BgmEditorReplaceBgmTrack, Strings.BgmEditorReplacingProgressMessage);
             BgmPlayer.Stop();
-            Shared.AudioReplacementCancellation.Cancel();
+            await Shared.AudioReplacementCancellation.CancelAsync();
             Shared.AudioReplacementCancellation = new();
             firstTracker.InitializeTasks(() => Bgm.Replace(file.Path.LocalPath, _project, _bgmCachedFile, _loopEnabled, _loopStartSample, _loopEndSample, _log, secondTracker, Shared.AudioReplacementCancellation.Token),
             () => BgmPlayer = new(Bgm, _log, Bgm.BgmName, Bgm.Name, (short?)(Bgm.Flag - 1), !string.IsNullOrEmpty(Bgm.BgmName) ? _titleBoxTextChangedCommand : null));

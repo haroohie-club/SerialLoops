@@ -58,8 +58,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "llvm"; Description: "Install LLVM"; GroupDescription: "Install Other Tools"; Flags: checkedonce
 
 [Files]
-Source: "..\..\src\SerialLoops\bin\Release\net8.0-windows\{#TargetArchitecture}\publish\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\..\src\SerialLoops\bin\Release\net8.0-windows\{#TargetArchitecture}\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\src\SerialLoops\bin\Release\net10.0-windows\{#TargetArchitecture}\publish\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\src\SerialLoops\bin\Release\net10.0-windows\{#TargetArchitecture}\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "ninja.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "llvm.exe"; DestDir: {tmp}; Flags: deleteafterinstall; Tasks: llvm
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files

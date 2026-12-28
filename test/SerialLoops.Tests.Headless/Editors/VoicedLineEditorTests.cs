@@ -11,6 +11,7 @@ using HaruhiChokuretsuLib.Archive.Data;
 using HaruhiChokuretsuLib.Archive.Event;
 using HaruhiChokuretsuLib.Archive.Graphics;
 using HaruhiChokuretsuLib.Audio.ADX;
+using HaruhiChokuretsuLib.Util;
 using Moq;
 using NAudio.Wave;
 using NUnit.Framework;
@@ -28,6 +29,7 @@ using SerialLoops.Views.Editors;
 using SkiaSharp;
 using static HaruhiChokuretsuLib.Archive.Event.VoiceMapFile;
 using static SerialLoops.Lib.Script.Parameters.ScreenScriptParameter;
+using IO = SerialLoops.Lib.IO;
 
 namespace SerialLoops.Tests.Headless.Editors;
 
@@ -732,5 +734,38 @@ public class VoicedLineEditorTests
         }
 
         editorVm.VcePlayer.Dispose();
+    }
+
+    [AvaloniaTest]
+    public void VoicedLineEditor_MultipleSubtitleChangesAreSaved()
+    {
+        string[] names = ["NGT_NGTWIT00", "S1ED_06_KYN", "NGT_CMP00"];
+        VoicedLineItem[] voicedLines =
+            names.Select(n => (VoicedLineItem)_project.Items.First(i => i.Name == n)).ToArray();
+        for (int i = 0; i < voicedLines.Length; i++)
+        {
+            VoicedLineEditorViewModel editorVm = new(voicedLines[i], _mainWindowViewModel, _log)
+            {
+                Subtitle = $"Saved subtitle {i}",
+            };
+            editorVm.VcePlayer.Dispose();
+        }
+        Assert.That(voicedLines.Select(v => v.UnsavedChanges), Has.All.True);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(voicedLines.Select(v => v.UnsavedChanges), Has.All.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "events", "24D.s"));
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (string name in names)
+                {
+                    Assert.That(savedSource, Does.Contain(GetVoiceMapEntry(name).Subtitle.EscapeShiftJIS()));
+                }
+                Assert.That(names.Select(n => GetVoiceMapEntry(n).Subtitle), Is.Unique);
+                Assert.That(savedSource, Is.EqualTo(_project.VoiceMap.GetSource()));
+            }
+        }
     }
 }

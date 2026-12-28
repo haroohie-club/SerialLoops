@@ -137,7 +137,7 @@ public class MapItem : Item
     private static SKBitmap GetMapIcon(string name, int size)
     {
         SKBitmap icon = new(size, size);
-        SKImage image = SKImage.FromEncodedData($"MapIcons/{name}.png");
+        SKImage image = SKImage.FromEncodedData($"Resources/{name}.png");
         SKBitmap.FromImage(image).ScalePixels(icon, Extensions.HighQualitySamplingOptions);
         return icon;
     }
