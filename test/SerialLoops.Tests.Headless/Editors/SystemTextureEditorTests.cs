@@ -299,4 +299,35 @@ public class SystemTextureEditorTests
             Assert.That(diff.MeanError, Is.LessThan(0.5));
         }
     }
+
+    [AvaloniaTest]
+    [TestCase("SYSTEX_SYS_ADV_T08", 0xB68, false)]
+    [TestCase("SYSTEX_SYS_CMN_B09", 0xB82, false)]
+    [TestCase("SYSTEX_SYS_CMN_B36", 0xBAA, true)]
+    [TestCase("SYSTEX_SYS_CMN_T60", 0xC14, true)]
+    public void SystemTextureEditor_ChangesAreSaved(string name, int grpIndex, bool replacePalette)
+    {
+        SystemTextureItem sysTex = (SystemTextureItem)_project.Items.First(i => i.Name == name);
+
+        SKBitmap replacement = SKBitmap.Decode(Path.Combine(_uiVals.AssetsDirectory, "colorful.jpg"))
+            .Resize(new SKSizeI(sysTex.Width, sysTex.Height), SKSamplingOptions.Default);
+        sysTex.SetTexture(replacement, replacePalette, _log);
+        sysTex.UnsavedChanges = true;
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(sysTex.UnsavedChanges, Is.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string graphicsDirectory = Path.Combine(directory, "assets", "graphics");
+            Assert.That(Directory.GetFiles(graphicsDirectory).Select(Path.GetFileName),
+                Is.EquivalentTo(new[] { $"{grpIndex:X3}.png", $"{grpIndex:X3}.gi" }));
+            using SKBitmap savedTexture = SKBitmap.Decode(Path.Combine(graphicsDirectory, $"{grpIndex:X3}.png"));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(savedTexture.Pixels.SequenceEqual(sysTex.Grp.GetImage().Pixels), Is.True);
+                Assert.That(File.ReadAllText(Path.Combine(graphicsDirectory, $"{grpIndex:X3}.gi")),
+                    Is.EqualTo(sysTex.Grp.GetGraphicInfoFile()));
+            }
+        }
+    }
 }

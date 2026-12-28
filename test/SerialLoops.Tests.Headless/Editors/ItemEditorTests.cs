@@ -197,4 +197,33 @@ public class ItemEditorTests
             Assert.That(File.ReadAllText(giFile), Is.EqualTo(item.ItemGraphic.GetGraphicInfoFile()));
         }
     }
+
+    [AvaloniaTest]
+    [TestCase("ITM01DNX", 1, 0x4F0)]
+    [TestCase("ITM11DNX", 11, 0x4FA)]
+    public void ItemEditor_ChangesAreSaved(string name, int itemIndex, short grpIndex)
+    {
+        ItemItem item = new(name, itemIndex, grpIndex, _project);
+        _project.Items = [item];
+
+        SKBitmap replacement = SKBitmap.Decode(Path.Combine(_uiVals.AssetsDirectory, "colorful.jpg"))
+            .Resize(new SKSizeI(item.ItemGraphic.Width, item.ItemGraphic.Height), SKSamplingOptions.Default);
+        item.SetImage(replacement, new TestProgressTracker(), _log, _project.Localize);
+        item.UnsavedChanges = true;
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(item.UnsavedChanges, Is.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string pngFile = Path.Combine(directory, "assets", "graphics", $"{grpIndex:X3}.png");
+            string giFile = Path.Combine(directory, "assets", "graphics", $"{grpIndex:X3}.gi");
+            Assert.That(File.Exists(pngFile), Is.True);
+            using SKBitmap savedItem = SKBitmap.Decode(pngFile);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(savedItem.Pixels.SequenceEqual(item.ItemGraphic.GetImage().Pixels), Is.True);
+                Assert.That(File.ReadAllText(giFile), Is.EqualTo(item.ItemGraphic.GetGraphicInfoFile()));
+            }
+        }
+    }
 }

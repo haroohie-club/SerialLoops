@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -11,6 +12,7 @@ using Moq;
 using NUnit.Framework;
 using SerialLoops.Lib;
 using SerialLoops.Lib.Items;
+using SerialLoops.Lib.Util;
 using SerialLoops.Tests.Shared;
 using SerialLoops.ViewModels;
 using SerialLoops.ViewModels.Editors;
@@ -179,5 +181,45 @@ public class PlaceEditorTests
         TestContext.AddTestAttachment($"{name}_reopened_diff.png", "Diff mask of changed and reopened place graphics");
         _log.Log($"Mean error: {diff.MeanError}");
         Assert.That(diff.MeanError, Is.LessThan(10));
+    }
+
+    [AvaloniaTest]
+    [TestCase("SYS_CMN_T_BUN", 0xBCB, "PLC_Literary Clubroom", "Test Place")]
+    [TestCase("SYS_CMN_T_GRO", 0xBCF, "PLC_Sports Field", "Sports Field")]
+    public void PlaceEditor_ChangesAreSaved(string name, int grpIndex, string displayName, string newPlaceName)
+    {
+        string testId = Guid.NewGuid().ToString();
+        ConfigUser configUser = new() { UserDirectory = Path.Combine(Path.GetTempPath(), testId) };
+        ConfigFactoryMock configFactory = new($"{testId}.json", configUser);
+        _mainWindowViewModel.CurrentConfig = configFactory.LoadConfig(s => s, _log);
+        _project.ConfigUser = _mainWindowViewModel.CurrentConfig;
+        _project.Name = nameof(PlaceEditorTests);
+
+        PlaceItem place = GetPlaceItem(name, grpIndex, displayName);
+        _project.Items = [place];
+        _project.ItemNames = new() { { place.Name, displayName } };
+        PlaceEditorViewModel editorVm = new(place, _mainWindowViewModel, _log) { PlaceName = newPlaceName };
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(place.UnsavedChanges, Is.False);
+            Assert.That(place.DisplayName, Is.EqualTo($"PLC_{newPlaceName}"));
+            Assert.That(_project.ItemNames[place.Name], Is.EqualTo($"PLC_{newPlaceName}"));
+        }
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string pngFile = Path.Combine(directory, "assets", "graphics", $"{grpIndex:X3}.png");
+            string giFile = Path.Combine(directory, "assets", "graphics", $"{grpIndex:X3}.gi");
+            Assert.That(File.Exists(pngFile), Is.True);
+            using SKBitmap savedPlace = SKBitmap.Decode(pngFile);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(PlaceItem.Unscramble(savedPlace).Pixels.SequenceEqual(editorVm.Preview.Pixels), Is.True);
+                Assert.That(File.ReadAllText(giFile), Is.EqualTo(place.PlaceGraphic.GetGraphicInfoFile()));
+            }
+        }
+
+        Directory.Delete(_project.MainDirectory, true);
     }
 }

@@ -273,7 +273,7 @@ public class BackgroundItem : Item, IPreviewableGraphic
             {
                 centeredBitmap = new(96, 128);
                 canvas = new(centeredBitmap);
-                canvas.DrawImage(SKImage.FromBitmap(image), new(0, 0, image.Width, image.Height),
+                canvas.DrawImage(SKImage.FromBitmap(image), new(6, 4, image.Width - 10, image.Height - 8),
                     new SKRect(0, 12, 96, 84), new(SKCubicResampler.Mitchell), paint);
                 break;
             }
@@ -282,17 +282,17 @@ public class BackgroundItem : Item, IPreviewableGraphic
             {
                 centeredBitmap = new(96, 128);
                 canvas = new(centeredBitmap);
-                canvas.DrawImage(SKImage.FromBitmap(image), new(0, 0, image.Width, image.Height),
+                canvas.DrawImage(SKImage.FromBitmap(image), new(4, 4, image.Width - 11, image.Height - 11),
                     new SKRect(0, 0, 96, 96), new(SKCubicResampler.Mitchell), paint);
                 break;
             }
 
             case BgType.TEX_CG_WIDE:
             {
-                centeredBitmap = new(128, 128);
+                centeredBitmap = new(192, 128);
                 canvas = new(centeredBitmap);
-                canvas.DrawImage(SKImage.FromBitmap(image), new(0, 0, image.Width, image.Height),
-                    new SKRect(0, 12, 128, 84), new(SKCubicResampler.Mitchell), paint);
+                canvas.DrawImage(SKImage.FromBitmap(image), new(11, 3, image.Width - 19, image.Height - 9),
+                    new SKRect(0, 12, 192, 84), new(SKCubicResampler.Mitchell), paint);
                 break;
             }
 
@@ -300,8 +300,8 @@ public class BackgroundItem : Item, IPreviewableGraphic
             {
                 centeredBitmap = new(96, 128);
                 canvas = new(centeredBitmap);
-                canvas.DrawImage(SKImage.FromBitmap(image), new(0, 0, image.Width, image.Height),
-                    new SKRect(8, 2, 120, 126), new(SKCubicResampler.Mitchell), paint);
+                canvas.DrawImage(SKImage.FromBitmap(image), new(24, 24, image.Width - 24, image.Height - 184),
+                    new SKRect(8, 2, 88, 126), new(SKCubicResampler.Mitchell), paint);
                 break;
             }
 
@@ -349,7 +349,7 @@ public class BackgroundItem : Item, IPreviewableGraphic
             IO.WriteBinaryFile(Path.Combine("assets", "graphics", $"{Graphic2.Index:X3}.png"), grp2Stream.ToArray(),
                 project, log);
             IO.WriteStringFile(Path.Combine("assets", "graphics", $"{Graphic2.Index:X3}.gi"),
-                Graphic1.GetGraphicInfoFile(), project, log);
+                Graphic2.GetGraphicInfoFile(), project, log);
         }
         else if (BackgroundType == BgType.KINETIC_SCREEN)
         {

@@ -123,9 +123,9 @@ public class CharacterItem : Item
         // Add an outline around the text
         if (NameplateProperties.HasOutline)
         {
-            for (int y = 0; y < newNameplate.Height; y++)
+            for (int y = 1; y < newNameplate.Height - 1; y++)
             {
-                for (int x = 0; x < newNameplate.Width; x++)
+                for (int x = 1; x < newNameplate.Width - 1; x++)
                 {
                     SKColor pixel = newNameplate.GetPixel(x, y);
                     SKColor[] neighborPixels =
@@ -144,11 +144,6 @@ public class CharacterItem : Item
                     {
                         newNameplate.SetPixel(x, y, NameplateProperties.OutlineColor);
                     }
-
-                    if (transparent && pixel is { Red: 0, Green: 128, Blue: 0 })
-                    {
-                        newNameplate.SetPixel(x, y, SKColors.Transparent);
-                    }
                 }
             }
         }
@@ -164,6 +159,17 @@ public class CharacterItem : Item
                     NameplateProperties.PlateColor.Blue / 255.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
                 }),
             });
+        for (int y = 0; y < newNameplate.Height; y++)
+        {
+            for (int x = 0; x < newNameplate.Width; x++)
+            {
+                SKColor pixel = newNameplate.GetPixel(x, y);
+                if (transparent && pixel is { Red: 0, Green: 128, Blue: 0 })
+                {
+                    newNameplate.SetPixel(x, y, SKColors.Transparent);
+                }
+            }
+        }
         newCanvas.DrawLine(new(0, 15), new(59, 15), new() { Color = NameplateProperties.PlateColor });
         newCanvas.Flush();
         return newNameplate;

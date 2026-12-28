@@ -104,42 +104,44 @@ public class ProjectSaver(Project project, ILogger log)
 
         if (item.NameplateProperties.Name != item.DisplayName[4..] || item.NameplateOverride is not null)
         {
-            using SKCanvas nameplateCanvas = new(project.NameplateBitmap);
-            using SKCanvas speakerCanvas = new(project.SpeakerBitmap);
-            SKBitmap blankNameplate = SKBitmap.Decode("Resources/BlankNameplate.png");
-            SKBitmap blankNameplateBaseArrow = SKBitmap.Decode("Resources/BlankNameplateBaseArrow.png");
-
             item.Rename($"CHR_{item.NameplateProperties.Name}", project);
-            if (item.NameplateOverride is not null)
-            {
-                nameplateCanvas.DrawRect(new(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
-                    16 * (int)item.MessageInfo.Character), new() { Color = new(0, 128, 0) });
-                project.SpeakerBitmap.Erase(SKColors.Transparent, new(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
-                    16 * (int)item.MessageInfo.Character));
-                nameplateCanvas.DrawBitmap(
-                    item.NameplateOverride,
-                    new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
-                        16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
-                speakerCanvas.DrawBitmap(
-                    item.NameplateOverride,
-                    new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
-                        16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
-            }
-            else
-            {
-                nameplateCanvas.DrawBitmap(
-                    item.GetNewNameplate(blankNameplate, blankNameplateBaseArrow, project),
-                    new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
-                        16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
-                speakerCanvas.DrawBitmap(
-                    item.GetNewNameplate(blankNameplate, blankNameplateBaseArrow, project,
-                        transparent: true),
-                    new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
-                        16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
-            }
-
-            SaveNameplates(nameplateCanvas, speakerCanvas);
         }
+
+        using SKCanvas nameplateCanvas = new(project.NameplateBitmap);
+        using SKCanvas speakerCanvas = new(project.SpeakerBitmap);
+        SKBitmap blankNameplate = SKBitmap.Decode("Resources/BlankNameplate.png");
+        SKBitmap blankNameplateBaseArrow = SKBitmap.Decode("Resources/BlankNameplateBaseArrow.png");
+
+        project.SpeakerBitmap.Erase(SKColors.Transparent, new(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
+            16 * (int)item.MessageInfo.Character));
+
+        if (item.NameplateOverride is not null)
+        {
+            nameplateCanvas.DrawRect(new(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
+                16 * (int)item.MessageInfo.Character), new() { Color = new(0, 128, 0) });
+            nameplateCanvas.DrawBitmap(
+                item.NameplateOverride,
+                new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
+                    16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
+            speakerCanvas.DrawBitmap(
+                item.NameplateOverride,
+                new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
+                    16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
+        }
+        else
+        {
+            nameplateCanvas.DrawBitmap(
+                item.GetNewNameplate(blankNameplate, blankNameplateBaseArrow, project),
+                new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
+                    16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
+            speakerCanvas.DrawBitmap(
+                item.GetNewNameplate(blankNameplate, blankNameplateBaseArrow, project,
+                    transparent: true),
+                new SKRect(0, 16 * ((int)item.MessageInfo.Character - 1), 64,
+                    16 * (int)item.MessageInfo.Character), SKSamplingOptions.Default);
+        }
+
+        SaveNameplates(nameplateCanvas, speakerCanvas);
 
         SaveMessInfo();
         item.UnsavedChanges = false;

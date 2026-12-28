@@ -72,7 +72,7 @@ public class BackgroundEditorViewModel : EditorViewModel
         {
             if (!string.IsNullOrEmpty(cgName) && !cgName.Equals(Bg.CgName))
             {
-                _project.Extra.Cgs[_project.Extra.Cgs.IndexOf(_project.Extra.Cgs.First(b => b.Name?.GetSubstitutedString(_project).Equals(Bg.CgName) ?? false))].Name = cgName.GetOriginalString(_project);
+                _project.Extra.Cgs[_project.Extra.Cgs.IndexOf(_project.Extra.Cgs.First(b => b.BgId == Bg.Id))].Name = cgName.GetOriginalString(_project);
                 Bg.CgName = cgName;
                 Description.UnsavedChanges = true;
             }

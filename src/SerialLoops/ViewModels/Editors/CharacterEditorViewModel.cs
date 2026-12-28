@@ -33,6 +33,8 @@ public partial class CharacterEditorViewModel : EditorViewModel
         set
         {
             _character.NameplateOverride = value ? NameplateBitmap : null;
+            if (!value)
+                UpdateNameplateBitmap();
             this.RaisePropertyChanged();
             Description.UnsavedChanges = true;
         }

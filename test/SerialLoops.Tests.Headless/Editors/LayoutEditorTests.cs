@@ -331,4 +331,29 @@ public class LayoutEditorTests
             }
         }
     }
+
+    [AvaloniaTest]
+    public void LayoutEditor_ChangesToLayoutsInSameFileAreSaved()
+    {
+        LayoutItem[] layouts = _project.Items.Cast<LayoutItem>().ToArray();
+        for (int i = 0; i < layouts.Length; i++)
+        {
+            LayoutEditorViewModel editorVm = new(layouts[i], _mainWindowViewModel, _log);
+            editorVm.LayoutEntries[1].ScreenX = (short)(40 + i);
+        }
+        Assert.That(layouts.Select(l => l.UnsavedChanges), Has.All.True);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(layouts.Select(l => l.UnsavedChanges), Has.All.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            for (int i = 0; i < layouts.Length; i++)
+            {
+                List<LayoutEntry> savedEntries = JsonSerializer.Deserialize<List<LayoutEntry>>(
+                    File.ReadAllText(Path.Combine(directory, "assets", "graphics",
+                        $"{layouts[i].Layout.Index:X3}.lay")), Project.SERIALIZER_OPTIONS);
+                Assert.That(savedEntries[layouts[i].StartEntry + 1].ScreenX, Is.EqualTo(40 + i), layouts[i].Name);
+            }
+        }
+    }
 }

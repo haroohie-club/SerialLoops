@@ -35,7 +35,7 @@ public partial class BgmLoopPropertiesDialogViewModel : ViewModelBase, IDisposab
         Waveform = WaveformRenderer.Render(wav, WaveFormRendererSettings.StandardSettings);
         if (endSample == 0)
         {
-            endSample = (uint)(wav.Length / (wav.WaveFormat.BitsPerSample / 8));
+            endSample = (uint)(wav.Length / (wav.WaveFormat.BitsPerSample / (8 / wav.WaveFormat.Channels)));
         }
         LoopPreview = new(wav, loopEnabled, startSample, endSample);
         LoopPreviewPlayer = new(LoopPreview, Log, null);

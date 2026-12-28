@@ -8,9 +8,12 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.NUnit;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using Codeuctivity.ImageSharpCompare;
 using HaruhiChokuretsuLib.Archive.Data;
 using HaruhiChokuretsuLib.Archive.Graphics;
+using HaruhiChokuretsuLib.Audio.ADX;
+using HaruhiChokuretsuLib.Util;
 using Moq;
 using NAudio.Wave;
 using NUnit.Framework;
@@ -20,12 +23,16 @@ using SerialLoops.Lib.Util;
 using SerialLoops.Lib.Util.WaveformRenderer;
 using SerialLoops.Tests.Shared;
 using SerialLoops.ViewModels;
+using SerialLoops.ViewModels.Controls;
+using SerialLoops.ViewModels.Dialogs;
 using SerialLoops.ViewModels.Editors;
+using SerialLoops.Views.Dialogs;
 using SerialLoops.Views.Editors;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
 using SkiaSharp;
+using IO = SerialLoops.Lib.IO;
 using Image = SixLabors.ImageSharp.Image;
 
 namespace SerialLoops.Tests.Headless.Editors;
@@ -281,5 +288,306 @@ public class BackgroundMusicEditorTests
         mainWindowVm.RenameProjectCommand.Execute(null);
         mainWindowVm.Window.KeyTextInput(nameof(BackgroundEditorTests));
         mainWindowVm.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "Enter");
+    }
+
+    private BackgroundMusicItem GetBackgroundMusicItem(string bgmName)
+    {
+        _project.Extra = new() { Index = 0x06F };
+        _project.Extra.Initialize(File.ReadAllBytes(Path.Combine(_uiVals.AssetsDirectory, "EXTRA.bin")), 0, _log);
+        _project.Items =
+        [
+            .. _project.Items.Cast<BackgroundMusicItem>().Select(b => new BackgroundMusicItem(
+                Path.Combine(_project.IterativeDirectory, b.BgmFile), b.Index, _project)),
+        ];
+        return (BackgroundMusicItem)_project.Items.First(i => i.Name == bgmName);
+    }
+
+    private async Task<T> GetDialog<T>() where T : Window
+    {
+        for (int i = 0; i < 50 && !_mainWindowViewModel.Window.OwnedWindows.OfType<T>().Any(); i++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(200));
+        }
+        return _mainWindowViewModel.Window.OwnedWindows.OfType<T>().FirstOrDefault();
+    }
+
+    private static async Task WaitForReplacement(BackgroundMusicEditorViewModel editorVm, SoundPlayerPanelViewModel initialPlayer)
+    {
+        for (int i = 0; i < 50 && editorVm.BgmPlayer == initialPlayer; i++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(200));
+        }
+        Assert.That(editorVm.BgmPlayer, Is.Not.EqualTo(initialPlayer));
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027", 19, 847)]
+    [TestCase("BGM030", 22, 850)]
+    public void BackgroundMusicEditor_BgmIsDisplayed(string bgmName, int index, int flag)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = new(bgm, _mainWindowViewModel, _project, _log, initializePlayer: false);
+        BackgroundMusicEditorView editor = new() { DataContext = editorVm };
+        Window window = new() { Content = editor };
+        window.Show();
+
+        int currentFrame = 0;
+        window.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
+        string[] text = editor.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text).ToArray();
+        string title = _project.Extra.Bgms.First(b => b.Index == index).Name.GetSubstitutedString(_project);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(editor.Player.Get<TextBox>("TrackNameBox").Text, Is.EqualTo(title));
+            Assert.That(text, Does.Contain(bgmName));
+            Assert.That(text, Does.Contain($"{flag - 1}"));
+            Assert.That(bgm.DisplayName, Is.EqualTo($"{bgmName} - {title}"));
+            Assert.That(bgm.UnsavedChanges, Is.False);
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027")]
+    [TestCase("BGM030")]
+    public void BackgroundMusicEditor_EmptyTitleIsIgnored(string bgmName)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = new(bgm, _mainWindowViewModel, _project, _log, initializePlayer: false);
+        string initialTitle = bgm.BgmName;
+        string initialSource = _project.Extra.GetSource([]);
+
+        editorVm.BgmPlayer.TrackNameCommand.Execute(string.Empty);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(bgm.BgmName, Is.EqualTo(initialTitle));
+            Assert.That(_project.Extra.GetSource([]), Is.EqualTo(initialSource));
+            Assert.That(bgm.UnsavedChanges, Is.False);
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027", 19, 22)]
+    [TestCase("BGM030", 22, 19)]
+    public void BackgroundMusicEditor_TitleCanBeChangedAfterMatchingAnotherTrack(string bgmName, int index, int otherIndex)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = new(bgm, _mainWindowViewModel, _project, _log, initializePlayer: false);
+        BgmExtraData track = _project.Extra.Bgms.First(b => b.Index == index);
+        BgmExtraData otherTrack = _project.Extra.Bgms.First(b => b.Index == otherIndex);
+        string otherTitle = otherTrack.Name;
+
+        editorVm.BgmPlayer.TrackNameCommand.Execute(otherTitle.GetSubstitutedString(_project));
+        editorVm.BgmPlayer.TrackNameCommand.Execute("BGM Title");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(track.Name.GetSubstitutedString(_project), Is.EqualTo("BGM Title"));
+            Assert.That(otherTrack.Name, Is.EqualTo(otherTitle));
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027")]
+    [TestCase("BGM030")]
+    public void BackgroundMusicEditor_TitleChangesAreSaved(string bgmName)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = new(bgm, _mainWindowViewModel, _project, _log, initializePlayer: false);
+        string initialSource = _project.Extra.GetSource([]);
+
+        editorVm.BgmPlayer.TrackNameCommand.Execute("BGM Title");
+        Assert.That(bgm.UnsavedChanges, Is.True);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(bgm.UnsavedChanges, Is.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string sourceFile = Path.Combine(directory, "assets", "data", "06F.s");
+            Assert.That(File.Exists(sourceFile), Is.True);
+            string savedSource = File.ReadAllText(sourceFile);
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(savedSource, Is.Not.EqualTo(initialSource));
+                Assert.That(savedSource, Is.EqualTo(_project.Extra.GetSource([])));
+            }
+        }
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027", false, 0u, 0u)]
+    [TestCase("BGM030", true, 32000u, 96000u)]
+    public void BackgroundMusicEditor_ReplacementKeepsLoopSettings(string bgmName, bool loopEnabled, uint loopStart, uint loopEnd)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        byte[] initialBytes = File.ReadAllBytes(Path.Combine(_project.BaseDirectory, bgm.BgmFile));
+
+        bgm.Replace(Path.Combine(_uiVals.AssetsDirectory, "music.wav"), _project, $"{bgmName}_loop.wav", loopEnabled, loopStart, loopEnd, _log, new TestProgressTracker(), CancellationToken.None);
+        AdxWaveProvider provider = (AdxWaveProvider)bgm.GetWaveProvider(_log, false);
+        byte[] replacedBytes = File.ReadAllBytes(Path.Combine(_project.BaseDirectory, bgm.BgmFile));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(provider.LoopEnabled, Is.EqualTo(loopEnabled));
+            if (loopEnabled)
+            {
+                Assert.That(provider.LoopStartSample, Is.EqualTo(loopStart));
+                Assert.That(provider.LoopEndSample, Is.EqualTo(loopEnd));
+            }
+            Assert.That(replacedBytes.SequenceEqual(initialBytes), Is.False);
+            Assert.That(replacedBytes.SequenceEqual(File.ReadAllBytes(Path.Combine(_project.IterativeDirectory, bgm.BgmFile))), Is.True);
+        }
+    }
+
+    private BackgroundMusicEditorViewModel OpenEditorWithPlayer(BackgroundMusicItem bgm)
+    {
+        _mainWindowViewModel.Window.Show();
+        Directory.CreateDirectory(Path.Combine(_project.ConfigUser.CachesDirectory, "bgm"));
+        File.Delete(Path.Combine(_project.ConfigUser.CachesDirectory, "bgm", $"{bgm.Name}.wav"));
+        return new(bgm, _mainWindowViewModel, _project, _log);
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027")]
+    [TestCase("BGM030")]
+    public async Task BackgroundMusicEditor_LoopCanBeChanged(string bgmName)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = OpenEditorWithPlayer(bgm);
+        SoundPlayerPanelViewModel initialPlayer = editorVm.BgmPlayer;
+        bool initiallyEnabled = ((AdxWaveProvider)initialPlayer.Sound).LoopEnabled;
+
+        editorVm.ManageLoopCommand.Execute(null);
+        BgmLoopPropertiesDialog dialog = await GetDialog<BgmLoopPropertiesDialog>();
+        Assert.That(dialog, Is.Not.Null);
+        BgmLoopPropertiesDialogViewModel dialogVm = (BgmLoopPropertiesDialogViewModel)dialog.DataContext!;
+        int currentFrame = 0;
+        dialog.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
+        Assert.That(dialogVm.LoopPreview.LoopEnabled, Is.EqualTo(initiallyEnabled));
+
+        dialog.FindDescendantOfType<CheckBox>()!.IsChecked = true;
+        dialog.StartSampleBox.Value = 2;
+        dialog.EndSampleBox.Value = 6;
+        dialog.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
+        uint startSample = dialogVm.LoopPreview.StartSample;
+        uint endSample = dialogVm.LoopPreview.EndSample;
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(startSample, Is.EqualTo(dialogVm.LoopPreview.GetSampleFromTimestamp(2)));
+            Assert.That(endSample, Is.EqualTo(dialogVm.LoopPreview.GetSampleFromTimestamp(6)));
+        }
+        dialogVm.SaveCommand.Execute(dialog);
+        await WaitForReplacement(editorVm, initialPlayer);
+
+        AdxWaveProvider provider = (AdxWaveProvider)bgm.GetWaveProvider(_log, false);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(provider.LoopEnabled, Is.True);
+            Assert.That(provider.LoopStartSample, Is.EqualTo(startSample));
+            Assert.That(provider.LoopEndSample, Is.EqualTo(endSample));
+        }
+
+        editorVm.BgmPlayer.Dispose();
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM030")]
+    public async Task BackgroundMusicEditor_LoopCannotEndBeforeItStarts(string bgmName)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = OpenEditorWithPlayer(bgm);
+
+        editorVm.ManageLoopCommand.Execute(null);
+        BgmLoopPropertiesDialog dialog = await GetDialog<BgmLoopPropertiesDialog>();
+        Assert.That(dialog, Is.Not.Null);
+        BgmLoopPropertiesDialogViewModel dialogVm = (BgmLoopPropertiesDialogViewModel)dialog.DataContext!;
+
+        dialog.EndSampleBox.Value = 1;
+        int currentFrame = 0;
+        dialog.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(dialog.EndSampleBox.Value, Is.EqualTo(dialog.StartSampleBox.Value).Within(0.001m));
+            Assert.That(dialogVm.LoopPreview.GetTimestampFromSample(dialogVm.LoopPreview.EndSample), Is.EqualTo((double)dialog.EndSampleBox.Value!).Within(0.001));
+        }
+
+        dialogVm.CancelCommand.Execute(dialog);
+        editorVm.BgmPlayer.Dispose();
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM027", 50)]
+    [TestCase("BGM030", 25)]
+    public async Task BackgroundMusicEditor_VolumeCanBeAdjusted(string bgmName, int volume)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        BackgroundMusicEditorViewModel editorVm = OpenEditorWithPlayer(bgm);
+        SoundPlayerPanelViewModel initialPlayer = editorVm.BgmPlayer;
+        float initialAmplitude = bgm.GetWaveProvider(_log, false).GetMaxAmplitude(_log);
+
+        editorVm.AdjustVolumeCommand.Execute(null);
+        BgmVolumePropertiesDialog dialog = await GetDialog<BgmVolumePropertiesDialog>();
+        Assert.That(dialog, Is.Not.Null);
+        BgmVolumePropertiesDialogViewModel dialogVm = (BgmVolumePropertiesDialogViewModel)dialog.DataContext!;
+        dialog.VolumeSlider.Value = volume;
+        int currentFrame = 0;
+        dialog.CaptureAndSaveFrame(Path.Combine(_uiVals.AssetsDirectory, "artifacts"), TestContext.CurrentContext.Test.Name, ref currentFrame);
+        Assert.That(dialogVm.Volume, Is.EqualTo(volume));
+        dialogVm.SaveCommand.Execute(dialog);
+        await WaitForReplacement(editorVm, initialPlayer);
+
+        Assert.That(bgm.GetWaveProvider(_log, false).GetMaxAmplitude(_log), Is.EqualTo(initialAmplitude * volume / 100).Within(0.05));
+
+        editorVm.BgmPlayer.Dispose();
+    }
+
+    [AvaloniaTest]
+    [TestCase("BGM030")]
+    public async Task BackgroundMusicEditor_VolumeAdjustmentKeepsLoop(string bgmName)
+    {
+        BackgroundMusicItem bgm = GetBackgroundMusicItem(bgmName);
+        IO.CopyFileToDirectories(_project, Path.Combine(_uiVals.AssetsDirectory, $"{bgmName}.bin"), bgm.BgmFile, _log);
+        BackgroundMusicEditorViewModel editorVm = OpenEditorWithPlayer(bgm);
+        SoundPlayerPanelViewModel initialPlayer = editorVm.BgmPlayer;
+        AdxWaveProvider initialProvider = (AdxWaveProvider)initialPlayer.Sound;
+        Assert.That(initialProvider.LoopEnabled, Is.True);
+
+        editorVm.AdjustVolumeCommand.Execute(null);
+        BgmVolumePropertiesDialog dialog = await GetDialog<BgmVolumePropertiesDialog>();
+        Assert.That(dialog, Is.Not.Null);
+        dialog.VolumeSlider.Value = 80;
+        ((BgmVolumePropertiesDialogViewModel)dialog.DataContext!).SaveCommand.Execute(dialog);
+        await WaitForReplacement(editorVm, initialPlayer);
+
+        AdxWaveProvider provider = (AdxWaveProvider)bgm.GetWaveProvider(_log, false);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(provider.LoopEnabled, Is.True);
+            Assert.That(provider.LoopStartSample, Is.EqualTo(initialProvider.LoopStartSample));
+            Assert.That(provider.LoopEndSample, Is.EqualTo(initialProvider.LoopEndSample));
+        }
+
+        editorVm.BgmPlayer.Dispose();
+    }
+
+    [AvaloniaTest]
+    public void BackgroundMusicEditor_MultipleTitleChangesAreSaved()
+    {
+        GetBackgroundMusicItem("BGM027");
+        BackgroundMusicItem[] bgms = _project.Items.Cast<BackgroundMusicItem>().Where(b => b.Name != "BGM031").ToArray();
+        string[] newTitles = ["First Title", "Second Title"];
+
+        for (int i = 0; i < bgms.Length; i++)
+        {
+            BackgroundMusicEditorViewModel editorVm = new(bgms[i], _mainWindowViewModel, _project, _log, initializePlayer: false);
+            editorVm.BgmPlayer.TrackNameCommand.Execute(newTitles[i]);
+        }
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(bgms.Select(b => b.UnsavedChanges), Has.All.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "data", "06F.s"));
+            foreach (string newTitle in newTitles)
+            {
+                Assert.That(savedSource, Does.Contain(newTitle.GetOriginalString(_project).EscapeShiftJIS()));
+            }
+        }
     }
 }

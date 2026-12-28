@@ -13,6 +13,7 @@ using HaruhiChokuretsuLib.Archive;
 using HaruhiChokuretsuLib.Archive.Data;
 using HaruhiChokuretsuLib.Archive.Event;
 using HaruhiChokuretsuLib.Archive.Graphics;
+using HaruhiChokuretsuLib.Util;
 using Moq;
 using NUnit.Framework;
 using SerialLoops.Controls;
@@ -449,6 +450,29 @@ public class GroupSelectionEditorTests
             {
                 Assert.That(savedSource, Is.Not.EqualTo(initialSource));
                 Assert.That(savedSource, Is.EqualTo(expectedSource));
+            }
+        }
+    }
+
+    [AvaloniaTest]
+    public void GroupSelectionEditor_MultipleSelectionChangesAreSaved()
+    {
+        GroupSelectionItem[] groupSelections = [GetGroupSelection(0), GetGroupSelection(1), GetGroupSelection(3)];
+        for (int i = 0; i < groupSelections.Length; i++)
+        {
+            GroupSelectionEditorViewModel editorVm = new(groupSelections[i], _mainWindowViewModel, _log);
+            editorVm.Activities.First(a => a is not null).Title = $"New Title {i}";
+        }
+        Assert.That(groupSelections.Select(g => g.UnsavedChanges), Has.All.True);
+        _mainWindowViewModel.SaveProjectCommand.Execute(null);
+
+        Assert.That(groupSelections.Select(g => g.UnsavedChanges), Has.All.False);
+        foreach (string directory in new[] { _project.IterativeDirectory, _project.BaseDirectory })
+        {
+            string savedSource = File.ReadAllText(Path.Combine(directory, "assets", "events", "244.s"));
+            for (int i = 0; i < groupSelections.Length; i++)
+            {
+                Assert.That(savedSource, Does.Contain($"New Title {i}".GetOriginalString(_project).EscapeShiftJIS()));
             }
         }
     }
