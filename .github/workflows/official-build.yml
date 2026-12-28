@@ -124,7 +124,7 @@ jobs:
         type: [ { image: 'ubuntu-latest', rid: 'linux-x64', arch: 'x86_64' },  { image: 'ubuntu-24.04-arm', rid: 'linux-arm64', arch: 'aarch64' } ]
     runs-on: ${{ matrix.type.image }}
     container:
-      image: fedora:39
+      image: fedora:43
     steps:
       - name: Install git on container
         run: dnf install -y git
@@ -143,7 +143,7 @@ jobs:
           pushd ~
           rpmbuild -bb rpmbuild/SPECS/SerialLoops.spec
           popd
-          mv ~/rpmbuild/RPMS/${{ matrix.type.arch }}/SerialLoops-${{ env.SLVersion }}-1.fc39.${{ matrix.type.arch }}.rpm SerialLoops-${{ matrix.type.rid }}.rpm
+          mv ~/rpmbuild/RPMS/${{ matrix.type.arch }}/SerialLoops-${{ env.SLVersion }}-1.fc43.${{ matrix.type.arch }}.rpm SerialLoops-${{ matrix.type.rid }}.rpm
       - name: Upload rpm
         uses: actions/upload-artifact@v4
         with:
@@ -179,6 +179,8 @@ jobs:
         uses: actions/setup-dotnet@v4.1.0
         with:
           dotnet-version: '10.0.x'
+      - name: Install macOS Workload
+        run: dotnet workload install macos
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -331,8 +333,8 @@ jobs:
           Move-Item -Path SerialLoops-linux-arm64.tar.gz -Destination release/SerialLoops-linux-arm64-v$($env:SLVersion).tar.gz
           Move-Item -Path SerialLoops-linux-x64.deb -Destination release/SerialLoops-linux-x64-v$($env:SLVersion).deb
           Move-Item -Path SerialLoops-linux-arm64.deb -Destination release/SerialLoops-linux-arm64-v$($env:SLVersion).deb
-          Move-Item -Path SerialLoops-linux-x64.rpm -Destination release/SerialLoops-linux-x64-v$($env:SLVersion)-1.fc39.x86_64.rpm
-          Move-Item -Path SerialLoops-linux-arm64.rpm -Destination release/SerialLoops-linux-arm64-v$($env:SLVersion)-1.fc39.aarch64.rpm
+          Move-Item -Path SerialLoops-linux-x64.rpm -Destination release/SerialLoops-linux-x64-v$($env:SLVersion)-1.fc43.x86_64.rpm
+          Move-Item -Path SerialLoops-linux-arm64.rpm -Destination release/SerialLoops-linux-arm64-v$($env:SLVersion)-1.fc43.aarch64.rpm
           Move-Item -Path SerialLoops-osx-arm64.pkg -Destination release/SerialLoops-macOS-arm-v$($env:SLVersion)-installer.pkg
           Move-Item -Path SerialLoops-osx-x64.pkg -Destination release/SerialLoops-macOS-x64-v$($env:SLVersion)-installer.pkg
           Move-Item -Path SLInstaller-win-x64.exe -Destination release/SerialLoops-windows-x64-v$($env:SLVersion)-installer.exe
@@ -383,5 +385,5 @@ jobs:
             However, if you want to use a preview version of Serial Loops or you simply don't want to install Flatpak, you can instead use one of our other distribution:
             * The AppImage is designed to run on all Linux distros and is an easy, click-once option.
             * The `.deb` package is intended for Debian-based distros (e.g. Ubuntu). Install it with `sudo apt install -f ./SerialLoops-linux-x64-${{ env.SLVersion }}.deb`.
-            * The `.rpm` package is intended for Red Hat-based distros (e.g. Fedora). Install it with `sudo dnf install ./SerialLoops-linux-x64-${{ env.SLVersion }}-1.fc39.x86_64.rpm`.
+            * The `.rpm` package is intended for Red Hat-based distros (e.g. Fedora). Install it with `sudo dnf install ./SerialLoops-linux-x64-${{ env.SLVersion }}-1.fc43.x86_64.rpm`.
             * You may also opt to simply use the binaries packaged in the `.tar.gz` archive; when doing so, ensure you install the SDL2 binaries so audio playback works.
